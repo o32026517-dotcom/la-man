@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Patika — İngilizce Öğrenme Yolu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0F172A;
+  --ink-soft:#475569;
+  --paper:#FDFCF9;
+  --paper-dim:#F3F1EA;
+  --coral:#FF6B4A;
+  --coral-dark:#E2502F;
+  --teal:#3DD9C5;
+  --teal-dark:#1FB9A6;
+  --indigo:#7C7CE8;
+  --indigo-dark:#5F5FD1;
+  --amber:#FFB648;
+  --line:#E7E3D8;
+  --radius:18px;
+  --shadow-sm:0 2px 8px rgba(15,23,42,0.06);
+  --shadow-md:0 8px 24px rgba(15,23,42,0.10);
+  --shadow-lg:0 16px 40px rgba(15,23,42,0.16);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--ink);
+  color:var(--ink);
+  min-height:100vh;
+  overscroll-behavior:none;
+}
+h1,h2,h3,.display{font-family:'Fredoka',system-ui,sans-serif;}
+button{font-family:inherit; cursor:pointer; border:none; background:none;}
+#app{
+  max-width:480px;
+  margin:0 auto;
+  background:var(--paper);
+  min-height:100vh;
+  position:relative;
+  box-shadow:var(--shadow-lg);
+  display:flex;
+  flex-direction:column;
+}
+.screen{
+  flex:1;
+  display:none;
+  flex-direction:column;
+  min-height:100vh;
+  animation:fadeIn .35s ease;
+}
+.screen.active{display:flex;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+/* ---- Top bar ---- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 18px; background:var(--paper);
+  border-bottom:1px solid var(--line);
+  position:sticky; top:0; z-index:20;
+}
+.topbar .stat{display:flex; align-items:center; gap:6px; font-weight:700; font-size:14px;}
+.back-btn{
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--paper-dim); font-size:18px;
+}
+
+/* ---- Scrollable content ---- */
+.content{flex:1; overflow-y:auto; padding:18px;}
+.content::-webkit-scrollbar{display:none;}
+
+/* ---- Buttons ---- */
+.btn-primary{
+  background:var(--coral); color:white; font-weight:700; font-size:16px;
+  padding:16px 24px; border-radius:16px; width:100%;
+  box-shadow:0 4px 0 var(--coral-dark);
+  transition:transform .08s ease;
+}
+.btn-primary:active{transform:translateY(3px); box-shadow:0 1px 0 var(--coral-dark);}
+.btn-primary:disabled{background:#D8D4C8; box-shadow:0 4px 0 #C2BEAF; color:#A8A496;}
+.btn-secondary{
+  background:transparent; color:var(--ink-soft); font-weight:700; font-size:15px;
+  padding:14px 24px; border-radius:16px; width:100%; border:2px solid var(--line);
+}
+.btn-outline-teal{
+  background:white; color:var(--teal-dark); font-weight:700;
+  border:2px solid var(--teal); padding:14px 20px; border-radius:16px;
+}
+
+/* ---- Home / Header ---- */
+.home-header{
+  background:var(--ink); color:white; padding:20px 18px 28px;
+  border-radius:0 0 28px 28px; position:relative; overflow:hidden;
+}
+.home-header::after{
+  content:''; position:absolute; right:-40px; top:-40px; width:160px; height:160px;
+  background:radial-gradient(circle, var(--indigo) 0%, transparent 70%); opacity:.35;
+}
+.home-row{display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1;}
+.pill{
+  display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.1);
+  padding:8px 14px; border-radius:999px; font-weight:700; font-size:14px;
+}
+.greeting{margin-top:18px; position:relative; z-index:1;}
+.greeting .display{font-size:22px; margin:0 0 4px;}
+.greeting p{margin:0; color:#B8BFD6; font-size:14px;}
+.block-progress{
+  background:rgba(255,255,255,0.08); border-radius:14px; padding:12px 14px; margin-top:16px;
+  position:relative; z-index:1;
+}
+.block-progress .bar-track{height:8px; background:rgba(255,255,255,0.15); border-radius:99px; margin-top:8px; overflow:hidden;}
+.block-progress .bar-fill{height:100%; background:linear-gradient(90deg, var(--teal), var(--indigo)); border-radius:99px; transition:width .4s ease;}
+
+/* ---- Path (curved unit journey) ---- */
+.path-wrap{padding:28px 8px 100px; position:relative;}
+.tree-node{
+  position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--shadow-md); z-index:5; transition:transform .15s ease;
+}
+.tree-node:active{transform:scale(0.92);}
+.tree-node.tree-current{box-shadow:0 6px 0 var(--coral-dark), var(--shadow-md); animation:pulse 1.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.08);}}
+.tree-label{
+  position:absolute; transform:translateX(-50%); width:120px; text-align:center;
+  font-size:11px; font-weight:700; color:var(--ink-soft); line-height:1.3; z-index:4;
+}
+
+/* ---- Unit detail sheet ---- */
+.unit-hero{
+  text-align:center; padding:10px 0 4px;
+}
+.unit-hero .badge{
+  display:inline-block; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700;
+  background:var(--paper-dim); color:var(--ink-soft); margin-bottom:10px;
+}
+.unit-hero .display{font-size:24px; margin:6px 0;}
+.unit-hero p{color:var(--ink-soft); font-size:14px; margin:4px 0 0;}
+.lesson-list{display:flex; flex-direction:column; gap:10px; margin-top:22px;}
+.lesson-row{
+  display:flex; align-items:center; gap:14px; background:white; border:1px solid var(--line);
+  border-radius:16px; padding:14px 16px; box-shadow:var(--shadow-sm);
+}
+.lesson-row .ic{
+  width:42px; height:42px; border-radius:12px; background:var(--paper-dim);
+  display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;
+}
+.lesson-row .meta{flex:1;}
+.lesson-row .meta .t{font-weight:700; font-size:15px;}
+.lesson-row .meta .s{font-size:12px; color:var(--ink-soft);}
+.lesson-row .chev{color:var(--ink-soft); font-size:18px;}
+.lesson-row.done .ic{background:rgba(61,217,197,0.18); color:var(--teal-dark);}
+.lesson-row.done .check{color:var(--teal-dark); font-weight:800;}
+
+/* ---- Loading ---- */
+.spinner{
+  width:22px;height:22px;border-radius:50%;
+  border:3px solid rgba(255,255,255,0.4); border-top-color:white;
+  animation:spin .7s linear infinite; display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ---- Lesson progress bar (top of exercise screens) ---- */
+.lesson-progress-track{height:14px; background:var(--paper-dim); border-radius:99px; flex:1; overflow:hidden; margin:0 14px;}
+.lesson-progress-fill{height:100%; background:var(--teal); border-radius:99px; transition:width .35s ease;}
+.hearts{display:flex; align-items:center; gap:3px; font-size:15px; font-weight:700; color:var(--coral);}
+
+/* ---- Exercise card ---- */
+.exercise-q{font-size:19px; font-weight:700; line-height:1.4; margin:18px 0 22px;}
+.exercise-sub{color:var(--ink-soft); font-size:13px; margin-top:-14px; margin-bottom:18px;}
+.option-grid{display:flex; flex-direction:column; gap:10px;}
+.option-card{
+  border:2px solid var(--line); background:white; border-radius:14px; padding:16px;
+  font-size:16px; font-weight:600; text-align:left; transition:all .12s ease;
+}
+.option-card:active{transform:scale(0.98);}
+.option-card.selected{border-color:var(--indigo); background:rgba(124,124,232,0.08);}
+.option-card.correct{border-color:var(--teal); background:rgba(61,217,197,0.12); color:var(--teal-dark);}
+.option-card.wrong{border-color:var(--coral); background:rgba(255,107,74,0.10); color:var(--coral-dark);}
+
+.fill-blank-box{
+  width:100%; border:2px solid var(--line); border-radius:14px; padding:16px;
+  font-size:16px; font-family:inherit; margin-top:6px;
+}
+.fill-blank-box:focus{outline:none; border-color:var(--indigo);}
+
+.word-bank{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+.word-chip{
+  border:2px solid var(--indigo); color:var(--indigo-dark); background:white;
+  padding:9px 16px; border-radius:12px; font-weight:700; font-size:14px;
+}
+.word-chip.used{opacity:.35; pointer-events:none;}
+
+.audio-btn{
+  width:74px; height:74px; border-radius:50%; background:var(--indigo); color:white;
+  display:flex; align-items:center; justify-content:center; font-size:28px; margin:10px auto 20px;
+  box-shadow:0 5px 0 var(--indigo-dark);
+}
+.audio-btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--indigo-dark);}
+
+.writing-textarea{
+  width:100%; min-height:160px; border:2px solid var(--line); border-radius:14px;
+  padding:14px; font-size:15px; font-family:inherit; resize:vertical; line-height:1.5;
+}
+.writing-textarea:focus{outline:none; border-color:var(--indigo);}
+.word-count{font-size:12px; color:var(--ink-soft); text-align:right; margin-top:6px;}
+
+/* ---- AI feedback card ---- */
+.ai-card{
+  background:linear-gradient(145deg, #F2F0FF, #FFF7EE); border:1px solid #E3DEFB;
+  border-radius:18px; padding:18px; margin-top:16px;
+}
+.ai-card .ai-head{display:flex; align-items:center; gap:8px; font-weight:800; font-size:14px; color:var(--indigo-dark); margin-bottom:10px;}
+.ai-card .ai-score{
+  display:inline-flex; align-items:center; gap:6px; background:white; border-radius:10px;
+  padding:6px 12px; font-weight:800; font-size:13px; margin-bottom:10px;
+}
+.ai-card .ai-body{font-size:14px; line-height:1.6; color:var(--ink);}
+.ai-card .ai-body b{color:var(--coral-dark);}
+.ai-card .ai-body .good{color:var(--teal-dark); font-weight:700;}
+
+/* ---- Feedback footer (bottom sheet after answer) ---- */
+.feedback-footer{
+  position:sticky; bottom:0; left:0; right:0; padding:16px 18px; padding-bottom:max(16px, env(safe-area-inset-bottom));
+  border-top:2px solid; z-index:10;
+}
+.feedback-footer.ok{background:#E9FBF8; border-color:#BEF0E8;}
+.feedback-footer.bad{background:#FFEFEC; border-color:#FFD2C7;}
+.feedback-footer .ff-title{font-weight:800; font-size:16px; display:flex; align-items:center; gap:8px;}
+.feedback-footer.ok .ff-title{color:var(--teal-dark);}
+.feedback-footer.bad .ff-title{color:var(--coral-dark);}
+.feedback-footer .ff-sub{font-size:13px; color:var(--ink-soft); margin-top:2px;}
+.feedback-footer button{margin-top:12px;}
+.feedback-footer.ok button{background:var(--teal); box-shadow:0 4px 0 var(--teal-dark);}
+.feedback-footer.bad button{background:var(--coral); box-shadow:0 4px 0 var(--coral-dark);}
+
+/* ---- Completion screen ---- */
+.complete-wrap{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px;}
+.complete-wrap .big-emoji{font-size:72px; margin-bottom:6px;}
+.complete-wrap .display{font-size:26px; margin:8px 0 4px;}
+.complete-stats{display:flex; gap:14px; margin:24px 0;}
+.complete-stats .cs{background:white; border:1px solid var(--line); border-radius:14px; padding:14px 18px; text-align:center; min-width:90px; box-shadow:var(--shadow-sm);}
+.complete-stats .cs .n{font-size:22px; font-weight:800; font-family:'Fredoka';}
+.complete-stats .cs .l{font-size:11px; color:var(--ink-soft); font-weight:700;}
+
+/* ---- Bottom Nav ---- */
+.bottom-nav{
+  position:sticky; bottom:0; display:flex; background:white; border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom); z-index:30;
+}
+.bottom-nav button{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:10px 0 8px; font-size:11px; font-weight:700; color:#A8A496;
+}
+.bottom-nav button .nic{font-size:21px;}
+.bottom-nav button.active{color:var(--coral);}
+
+/* ---- Onboarding ---- */
+.onb-wrap{flex:1; display:flex; flex-direction:column; padding:32px 24px; justify-content:center; text-align:center;}
+.onb-wrap .emoji-big{font-size:64px;}
+.onb-wrap .display{font-size:25px; margin:14px 0 8px;}
+.onb-wrap p{color:var(--ink-soft); font-size:15px; line-height:1.5; margin:0 0 30px;}
+.dot-row{display:flex; gap:6px; justify-content:center; margin-top:24px;}
+.dot{width:7px; height:7px; border-radius:50%; background:var(--line);}
+.dot.on{background:var(--coral); width:20px; border-radius:4px;}
+
+/* ---- Misc ---- */
+.section-title{font-family:'Fredoka'; font-size:17px; margin:22px 0 10px;}
+.streak-flame{color:var(--amber);}
+.hidden{display:none !important;}
+.toast{
+  position:fixed; top:14px; left:50%; transform:translateX(-50%); background:var(--ink); color:white;
+  padding:10px 18px; border-radius:12px; font-size:13px; font-weight:600; z-index:100; opacity:0;
+  transition:opacity .25s ease; pointer-events:none; max-width:90%; text-align:center;
+}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const ACHIEVEMENTS = [
+  {
+    "id": "streak_1",
+    "name": "İlk Adım Cesareti",
+    "desc": "1 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 1,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_2",
+    "name": "İkinci Gün de Geldin Bak",
+    "desc": "2 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 2,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_3",
+    "name": "Üçleme Yaptın",
+    "desc": "3 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 3,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_5",
+    "name": "Beşik Kertmesi",
+    "desc": "5 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 5,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_7",
+    "name": "Bir Hafta Tuttu Bu İş",
+    "desc": "7 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 7,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_10",
+    "name": "On Gün Dayandın Helal",
+    "desc": "10 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 10,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_14",
+    "name": "İki Hafta Oldu Vazgeçmedin",
+    "desc": "14 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 14,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_21",
+    "name": "Üç Hafta Klasik",
+    "desc": "21 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 21,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_30",
+    "name": "Bir Ay Tam Gaz",
+    "desc": "30 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 30,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_45",
+    "name": "Kırk Gün Riyazet",
+    "desc": "45 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 45,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_60",
+    "name": "İki Aylık Dert Ortağın",
+    "desc": "60 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 60,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_90",
+    "name": "Doksan Gün Kanka Modu",
+    "desc": "90 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 90,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_120",
+    "name": "Dört Ay Oldu Bırakmadın",
+    "desc": "120 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 120,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_180",
+    "name": "Yarım Yıl Geçti Be",
+    "desc": "180 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 180,
+    "emoji": "🔥"
+  },
+  {
+    "id": "streak_210",
+    "name": "Tüm Süreç Tamamlandı Kanka",
+    "desc": "210 gün üst üste çalıştın",
+    "type": "streak",
+    "target": 210,
+    "emoji": "🔥"
+  },
+  {
+    "id": "xp_50",
+    "name": "Cebinde Bozukluk Var",
+    "desc": "50 XP topladın",
+    "type": "xp",
+    "target": 50,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_100",
+    "name": "Yüzlük Geldi",
+    "desc": "100 XP topladın",
+    "type": "xp",
+    "target": 100,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_250",
+    "name": "Çeyrek Bin Oldu",
+    "desc": "250 XP topladın",
+    "type": "xp",
+    "target": 250,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_500",
+    "name": "Yarım Bin Yaptın Lan",
+    "desc": "500 XP topladın",
+    "type": "xp",
+    "target": 500,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_750",
+    "name": "Üç Çeyrek Yolda",
+    "desc": "750 XP topladın",
+    "type": "xp",
+    "target": 750,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_1000",
+    "name": "Bin Puan Helal Olsun",
+    "desc": "1000 XP topladın",
+    "type": "xp",
+    "target": 1000,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_1500",
+    "name": "Bin Beş Yüz Kasaba Geldin",
+    "desc": "1500 XP topladın",
+    "type": "xp",
+    "target": 1500,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_2000",
+    "name": "İki Bin Mertebe",
+    "desc": "2000 XP topladın",
+    "type": "xp",
+    "target": 2000,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_3000",
+    "name": "Üç Bin Gabar",
+    "desc": "3000 XP topladın",
+    "type": "xp",
+    "target": 3000,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_4000",
+    "name": "Dört Binlik Külhanbeyi",
+    "desc": "4000 XP topladın",
+    "type": "xp",
+    "target": 4000,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_5000",
+    "name": "Beş Bin XP Ağası",
+    "desc": "5000 XP topladın",
+    "type": "xp",
+    "target": 5000,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_7500",
+    "name": "Yedi Buçuk Bin Tam Manyak",
+    "desc": "7500 XP topladın",
+    "type": "xp",
+    "target": 7500,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_10000",
+    "name": "On Bin XP Şampiyonu",
+    "desc": "10000 XP topladın",
+    "type": "xp",
+    "target": 10000,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_15000",
+    "name": "On Beş Bin Efsane",
+    "desc": "15000 XP topladın",
+    "type": "xp",
+    "target": 15000,
+    "emoji": "⭐"
+  },
+  {
+    "id": "xp_20000",
+    "name": "Yirmi Bin Final Boss",
+    "desc": "20000 XP topladın",
+    "type": "xp",
+    "target": 20000,
+    "emoji": "⭐"
+  },
+  {
+    "id": "unit_1",
+    "name": "Tanışma Faslı Bitti",
+    "desc": "Ünite 1'i tamamladın",
+    "type": "unit",
+    "target": 1,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_2",
+    "name": "Rutin Ustası Oldun",
+    "desc": "Ünite 2'i tamamladın",
+    "type": "unit",
+    "target": 2,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_3",
+    "name": "Akraba Sayımı Tamam",
+    "desc": "Ünite 3'i tamamladın",
+    "type": "unit",
+    "target": 3,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_4",
+    "name": "Kafa Güzel Üstesinden Geldin",
+    "desc": "Ünite 4'i tamamladın",
+    "type": "unit",
+    "target": 4,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_5",
+    "name": "Eski Köy Bitti Yeni Köy",
+    "desc": "Ünite 5'i tamamladın",
+    "type": "unit",
+    "target": 5,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_6",
+    "name": "Patlama Anı Geçti",
+    "desc": "Ünite 6'i tamamladın",
+    "type": "unit",
+    "target": 6,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_7",
+    "name": "Yarın Bugün Oldu",
+    "desc": "Ünite 7'i tamamladın",
+    "type": "unit",
+    "target": 7,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_8",
+    "name": "Görmüş Geçirmişsin Resmen",
+    "desc": "Ünite 8'i tamamladın",
+    "type": "unit",
+    "target": 8,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_9",
+    "name": "Süre Hesabı Tamam",
+    "desc": "Ünite 9'i tamamladın",
+    "type": "unit",
+    "target": 9,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_10",
+    "name": "Şart Cümleleri Yendin",
+    "desc": "Ünite 10'i tamamladın",
+    "type": "unit",
+    "target": 10,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_11",
+    "name": "Lotto Hayali Bitti",
+    "desc": "Ünite 11'i tamamladın",
+    "type": "unit",
+    "target": 11,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_12",
+    "name": "Modal Canavarını Yendin",
+    "desc": "Ünite 12'i tamamladın",
+    "type": "unit",
+    "target": 12,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_13",
+    "name": "Kıyas Kralı Oldun",
+    "desc": "Ünite 13'i tamamladın",
+    "type": "unit",
+    "target": 13,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_14",
+    "name": "Gacı Dedikodusu Bitti",
+    "desc": "Ünite 14'i tamamladın",
+    "type": "unit",
+    "target": 14,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_15",
+    "name": "Sorgu Faslı Tamam",
+    "desc": "Ünite 15'i tamamladın",
+    "type": "unit",
+    "target": 15,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_16",
+    "name": "Pasif Cümle Avcısı",
+    "desc": "Ünite 16'i tamamladın",
+    "type": "unit",
+    "target": 16,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_17",
+    "name": "Tip Tanımlama Bitti",
+    "desc": "Ünite 17'i tamamladın",
+    "type": "unit",
+    "target": 17,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_18",
+    "name": "Sebep Sonuç Ustası",
+    "desc": "Ünite 18'i tamamladın",
+    "type": "unit",
+    "target": 18,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_19",
+    "name": "Nasihat Verme Vakti Geçti",
+    "desc": "Ünite 19'i tamamladın",
+    "type": "unit",
+    "target": 19,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_20",
+    "name": "Pişmanlık Dersini Aldın",
+    "desc": "Ünite 20'i tamamladın",
+    "type": "unit",
+    "target": 20,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_21",
+    "name": "Geçmiş Analiz Bitti",
+    "desc": "Ünite 21'i tamamladın",
+    "type": "unit",
+    "target": 21,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_22",
+    "name": "Profesör Oldun Resmen",
+    "desc": "Ünite 22'i tamamladın",
+    "type": "unit",
+    "target": 22,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_23",
+    "name": "Lafı Kısa Kesme Sanatı",
+    "desc": "Ünite 23'i tamamladın",
+    "type": "unit",
+    "target": 23,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_24",
+    "name": "Münazara Manyağı Sertifikası",
+    "desc": "Ünite 24'i tamamladın",
+    "type": "unit",
+    "target": 24,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_25",
+    "name": "Patron Diliyle Konuşuyorsun",
+    "desc": "Ünite 25'i tamamladın",
+    "type": "unit",
+    "target": 25,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_26",
+    "name": "Felsefe Faslı Bitti",
+    "desc": "Ünite 26'i tamamladın",
+    "type": "unit",
+    "target": 26,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_27",
+    "name": "Anadil Gibi Akış Tamam",
+    "desc": "Ünite 27'i tamamladın",
+    "type": "unit",
+    "target": 27,
+    "emoji": "🏁"
+  },
+  {
+    "id": "unit_28",
+    "name": "B2 Provası Geçildi Resmen",
+    "desc": "Ünite 28'i tamamladın",
+    "type": "unit",
+    "target": 28,
+    "emoji": "🏁"
+  },
+  {
+    "id": "ai_1",
+    "name": "AI'yla İlk Muhabbet",
+    "desc": "AI ile 1 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 1,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_3",
+    "name": "Üç Kere Kafa Patlattın AI'ya",
+    "desc": "AI ile 3 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 3,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_5",
+    "name": "Beşinci Tur AI Sohbeti",
+    "desc": "AI ile 5 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 5,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_10",
+    "name": "On Tur Yapay Zeka Dostluğu",
+    "desc": "AI ile 10 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 10,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_15",
+    "name": "AI Seni Tanımaya Başladı",
+    "desc": "AI ile 15 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 15,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_20",
+    "name": "Yirmi Tur Sohbet Manyağı",
+    "desc": "AI ile 20 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 20,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_30",
+    "name": "Otuz Tur Robot Arkadaş",
+    "desc": "AI ile 30 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 30,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_40",
+    "name": "Kırk Tur Geldi Sıkılmadın",
+    "desc": "AI ile 40 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 40,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_50",
+    "name": "Elli Tur AI Hattı Açık",
+    "desc": "AI ile 50 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 50,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_75",
+    "name": "Yetmiş Beş Tur Konuşkan Tip",
+    "desc": "AI ile 75 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 75,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_100",
+    "name": "Yüz Tur AI'nın Gözdesi",
+    "desc": "AI ile 100 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 100,
+    "emoji": "🤖"
+  },
+  {
+    "id": "ai_150",
+    "name": "Yüz Elli Tur Tam Manyak Oldun AI'yla",
+    "desc": "AI ile 150 kere alıştırma yaptın",
+    "type": "ai_interactions",
+    "target": 150,
+    "emoji": "🤖"
+  },
+  {
+    "id": "perfect_1",
+    "name": "İlk Tam Puan Geldi",
+    "desc": "1 ünite testini hatasız tamamladın",
+    "type": "perfect_quiz",
+    "target": 1,
+    "emoji": "💯"
+  },
+  {
+    "id": "perfect_2",
+    "name": "İkinci Kusursuzluk",
+    "desc": "2 ünite testini hatasız tamamladın",
+    "type": "perfect_quiz",
+    "target": 2,
+    "emoji": "💯"
+  },
+  {
+    "id": "perfect_3",
+    "name": "Üçleme Tam Puan",
+    "desc": "3 ünite testini hatasız tamamladın",
+    "type": "perfect_quiz",
+    "target": 3,
+    "emoji": "💯"
+  },
+  {
+    "id": "perfect_5",
+    "name": "Beş Kere Sıfır Hata",
+    "desc": "5 ünite testini hatasız tamamladın",
+    "type": "perfect_quiz",
+    "target": 5,
+    "emoji": "💯"
+  },
+  {
+    "id": "perfect_7",
+    "name": "Yedi Kere Pıtır Pıtır Doğru",
+    "desc": "7 ünite testini hatasız tamamladın",
+    "type": "perfect_quiz",
+    "target": 7,
+    "emoji": "💯"
+  },
+  {
+    "id": "perfect_10",
+    "name": "On Kere Hatasız Kahraman",
+    "desc": "10 ünite testini hatasız tamamladın",
+    "type": "perfect_quiz",
+    "target": 10,
+    "emoji": "💯"
+  },
+  {
+    "id": "perfect_15",
+    "name": "On Beş Kere Mükemmeliyetçi",
+    "desc": "15 ünite testini hatasız tamamladın",
+    "type": "perfect_quiz",
+    "target": 15,
+    "emoji": "💯"
+  },
+  {
+    "id": "perfect_20",
+    "name": "Yirmi Kere Sıfır Yanlış",
+    "desc": "20 ünite testini hatasız tamamladın",
+    "type": "perfect_quiz",
+    "target": 20,
+    "emoji": "💯"
+  },
+  {
+    "id": "perfect_25",
+    "name": "Yirmi Beş Kere Efsane Skor",
+    "desc": "25 ünite testini hatasız tamamladın",
+    "type": "perfect_quiz",
+    "target": 25,
+    "emoji": "💯"
+  },
+  {
+    "id": "perfect_28",
+    "name": "Tüm Testler Kusursuz Tamamdır",
+    "desc": "28 ünite testini hatasız tamamladın",
+    "type": "perfect_quiz",
+    "target": 28,
+    "emoji": "💯"
+  },
+  {
+    "id": "writing_1",
+    "name": "İlk Kompozisyon Yazıldı",
+    "desc": "1 yazma ödevini AI'ya gönderdin",
+    "type": "writing_count",
+    "target": 1,
+    "emoji": "✍️"
+  },
+  {
+    "id": "writing_3",
+    "name": "Üç Yazı Tamam Üstadım",
+    "desc": "3 yazma ödevini AI'ya gönderdin",
+    "type": "writing_count",
+    "target": 3,
+    "emoji": "✍️"
+  },
+  {
+    "id": "writing_5",
+    "name": "Beş Paragraf Geçti Elinden",
+    "desc": "5 yazma ödevini AI'ya gönderdin",
+    "type": "writing_count",
+    "target": 5,
+    "emoji": "✍️"
+  },
+  {
+    "id": "writing_10",
+    "name": "On Yazı Yazan Kalem",
+    "desc": "10 yazma ödevini AI'ya gönderdin",
+    "type": "writing_count",
+    "target": 10,
+    "emoji": "✍️"
+  },
+  {
+    "id": "writing_15",
+    "name": "On Beş Yazıyla Yazar Oldun",
+    "desc": "15 yazma ödevini AI'ya gönderdin",
+    "type": "writing_count",
+    "target": 15,
+    "emoji": "✍️"
+  },
+  {
+    "id": "writing_20",
+    "name": "Yirmi Yazı Roman Gibi",
+    "desc": "20 yazma ödevini AI'ya gönderdin",
+    "type": "writing_count",
+    "target": 20,
+    "emoji": "✍️"
+  },
+  {
+    "id": "writing_25",
+    "name": "Yirmi Beş Yazı Tükenmez Kalem",
+    "desc": "25 yazma ödevini AI'ya gönderdin",
+    "type": "writing_count",
+    "target": 25,
+    "emoji": "✍️"
+  },
+  {
+    "id": "writing_28",
+    "name": "Tüm Yazma Ödevleri Tamam",
+    "desc": "28 yazma ödevini AI'ya gönderdin",
+    "type": "writing_count",
+    "target": 28,
+    "emoji": "✍️"
+  },
+  {
+    "id": "speaking_1",
+    "name": "İlk Lafı Ettin",
+    "desc": "1 konuşma görevini tamamladın",
+    "type": "speaking_count",
+    "target": 1,
+    "emoji": "🎤"
+  },
+  {
+    "id": "speaking_3",
+    "name": "Üç Kere Geveze Oldun",
+    "desc": "3 konuşma görevini tamamladın",
+    "type": "speaking_count",
+    "target": 3,
+    "emoji": "🎤"
+  },
+  {
+    "id": "speaking_5",
+    "name": "Beş Konuşma Turunu Devirdin",
+    "desc": "5 konuşma görevini tamamladın",
+    "type": "speaking_count",
+    "target": 5,
+    "emoji": "🎤"
+  },
+  {
+    "id": "speaking_10",
+    "name": "On Tur Çene Çalma Rekoru",
+    "desc": "10 konuşma görevini tamamladın",
+    "type": "speaking_count",
+    "target": 10,
+    "emoji": "🎤"
+  },
+  {
+    "id": "speaking_15",
+    "name": "On Beş Tur Hatip Oldun",
+    "desc": "15 konuşma görevini tamamladın",
+    "type": "speaking_count",
+    "target": 15,
+    "emoji": "🎤"
+  },
+  {
+    "id": "speaking_20",
+    "name": "Yirmi Tur Nutuk Atan Tip",
+    "desc": "20 konuşma görevini tamamladın",
+    "type": "speaking_count",
+    "target": 20,
+    "emoji": "🎤"
+  },
+  {
+    "id": "speaking_25",
+    "name": "Yirmi Beş Tur Belagat Sahibi",
+    "desc": "25 konuşma görevini tamamladın",
+    "type": "speaking_count",
+    "target": 25,
+    "emoji": "🎤"
+  },
+  {
+    "id": "speaking_28",
+    "name": "Tüm Konuşma Görevleri Tamamlandı Hoca",
+    "desc": "28 konuşma görevini tamamladın",
+    "type": "speaking_count",
+    "target": 28,
+    "emoji": "🎤"
+  },
+  {
+    "id": "block_1",
+    "name": "Çantada Keklik Bitti",
+    "desc": "1. Bölümü tamamen bitirdin",
+    "type": "block",
+    "target": 1,
+    "emoji": "👑"
+  },
+  {
+    "id": "block_2",
+    "name": "İşler Sıkı Aşıldı",
+    "desc": "2. Bölümü tamamen bitirdin",
+    "type": "block",
+    "target": 2,
+    "emoji": "👑"
+  },
+  {
+    "id": "block_3",
+    "name": "Dedikodu Saati Sona Erdi",
+    "desc": "3. Bölümü tamamen bitirdin",
+    "type": "block",
+    "target": 3,
+    "emoji": "👑"
+  },
+  {
+    "id": "block_4",
+    "name": "Kral Tahtına Çıktın",
+    "desc": "4. Bölümü tamamen bitirdin",
+    "type": "block",
+    "target": 4,
+    "emoji": "👑"
+  }
+];
+// ============================================================
+// PATIKA — İngilizce Öğrenme Uygulaması
+// ============================================================
+
+// ---------- MÜFREDAT (7 ay, A2 -> B2, 28 ünite, 4 blok) ----------
+const CURRICULUM = [
+  { id:"blok1", title:"1. Bölüm: Çantada Keklik", level:"A2 → A2+", weeks:"1-7. hafta", color:"#3DD9C5",
+    units:[
+      {id:1, title:"Tanışalım Hemşerim", grammar:"Present Simple (be, do)", topic:"Tanışma, meslekler, milliyetler", vocab:["introduce","occupation","nationality","married","single","neighbour","colleague","hobby"]},
+      {id:2, title:"Günün Beş Vakti", grammar:"Present Simple + Sıklık Zarfları", topic:"Günlük hayat, saatler, alışkanlıklar", vocab:["routine","usually","rarely","wake up","commute","chores","schedule","habit"]},
+      {id:3, title:"Akraba Kalabalığı", grammar:"Possessives, Have got", topic:"Aile bağları, ilişkiler", vocab:["sibling","relative","in-law","raise","spoil","resemble","household","bond"]},
+      {id:4, title:"Şu An Tam Kafam Güzel", grammar:"Present Continuous vs Simple", topic:"Anlık eylemler, geçici durumlar", vocab:["currently","temporary","meanwhile","interrupt","pause","ongoing","trend","session"]},
+      {id:5, title:"Eski Köye Yeni Adet", grammar:"Past Simple (regular/irregular)", topic:"Anılar, geçmiş olaylar", vocab:["memory","childhood","used to","decade","incident","recall","nostalgia","milestone"]},
+      {id:6, title:"Tam O An Patladı", grammar:"Past Continuous vs Past Simple", topic:"Hikaye anlatımı, kesintiler", vocab:["meanwhile","suddenly","witness","coincidence","interrupt","background","scene","unexpectedly"]},
+    ]},
+  { id:"blok2", title:"2. Bölüm: İşler Sıkı", level:"A2+ → B1", weeks:"8-14. hafta", color:"#7C7CE8",
+    units:[
+      {id:7, title:"Yarın Bakarız Abi", grammar:"Future: will / going to", topic:"Planlar, niyetler, tahminler", vocab:["intend","forecast","arrange","postpone","anticipate","likely","prospect","deadline"]},
+      {id:8, title:"Görmüş Geçirmiş Tip", grammar:"Present Perfect (ever/never/just)", topic:"Yaşanmış deneyimler, başarılar", vocab:["achievement","accomplish","experience","so far","recently","milestone","attempt","challenge"]},
+      {id:9, title:"Bu Ne Kadar Sürdü Yaa", grammar:"Present Perfect Simple vs Continuous", topic:"Süreklilik, süre ifadeleri", vocab:["since","for","duration","lately","persist","ongoing","progress","improvement"]},
+      {id:10, title:"Olursa Olsun Olmazsa Olmaz", grammar:"Conditionals: Zero & First", topic:"Şartlar, gerçek olasılıklar", vocab:["condition","consequence","unless","provided that","in case","scenario","outcome","assumption"]},
+      {id:11, title:"Lotto Çıksa Napardık", grammar:"Second Conditional", topic:"Varsayımsal durumlar, hayaller", vocab:["imaginary","hypothetical","wish","regret","fantasy","ideal","if only","suppose"]},
+      {id:12, title:"Yapabilirsin Ama Yapma", grammar:"Modals: can/could/may/might/must", topic:"İzin, zorunluluk, tavsiye, olasılık", vocab:["obligation","permission","probability","advisable","forbidden","mandatory","optional","recommend"]},
+      {id:13, title:"Onunki Benimkinden İyi", grammar:"Comparatives & Superlatives", topic:"Kıyaslama, tercihler", vocab:["compared to","significantly","slightly","by far","rather than","preferable","equally","contrast"]},
+    ]},
+  { id:"blok3", title:"3. Bölüm: Dedikodu Saati", level:"B1 → B1+", weeks:"15-21. hafta", color:"#FF6B4A",
+    units:[
+      {id:14, title:"Litvanya'daki Gacılar Demiş ki", grammar:"Reported Speech (statements)", topic:"Aktarma, dedikodu, haberler", vocab:["claim","mention","according to","allegedly","quote","rumor","announce","deny"]},
+      {id:15, title:"Sorduk da Cevap Yok", grammar:"Reported Questions & Commands", topic:"Mülakatlar, talimatlar", vocab:["instruct","inquire","request","demand","order","wonder","ask whether","command"]},
+      {id:16, title:"Kim Yaptıysa Yapmış", grammar:"Passive Voice (Present & Past)", topic:"Süreçler, haberler, üretim", vocab:["manufactured","process","consist of","designed by","carried out","released","established","involved"]},
+      {id:17, title:"O Diyor ki Bu Tip", grammar:"Relative Clauses (who/which/that)", topic:"Tanımlama, açıklama", vocab:["define","describe","identify","characteristic","specific","particular","refer to","relate"]},
+      {id:18, title:"Bu Yüzden Böyle Oldu İşte", grammar:"Bağlaçlar: because/so/although/despite", topic:"Tartışma, gerekçelendirme", vocab:["therefore","consequently","despite","in spite of","due to","as a result","however","nevertheless"]},
+      {id:19, title:"Sen Onu Yapmamalıydın Dostum", grammar:"Should have / Could have", topic:"Geçmişe dair yorum, çıkarım", vocab:["regretfully","in hindsight","presumably","must have","criticize","justify","evaluate","reflect"]},
+      {id:20, title:"Bilseydim Hiç Gelmezdim", grammar:"Mixed Conditionals, Wish/If only", topic:"Pişmanlık, alternatif geçmiş", vocab:["if only","regret","alternative","had I known","otherwise","circumstance","outcome","speculate"]},
+    ]},
+  { id:"blok4", title:"4. Bölüm: Artık Kral Sensin", level:"B1+ → B2", weeks:"22-28. hafta", color:"#FFB648",
+    units:[
+      {id:21, title:"Geçmişe Dönsem Yapardım Bunu", grammar:"Third Conditional, Mixed Conditionals", topic:"Geçmişe dair varsayımlar, analiz", vocab:["in retrospect","implication","hypothetically","underlying","presumption","rationale","deduce","attribute"]},
+      {id:22, title:"Profesör Edasıyla Konuş", grammar:"Gerunds vs Infinitives", topic:"Görüş bildirme, akademik dil", vocab:["furthermore","moreover","in terms of","with regard to","constitute","demonstrate","illustrate","perspective"]},
+      {id:23, title:"Lafı Dolandırmadan Vur", grammar:"Inversion & Emphatic structures", topic:"Vurgulu anlatım, ileri yazım", vocab:["rarely","not only...but also","such was","little did","emphasize","underline","stress","highlight"]},
+      {id:24, title:"Münazara Manyağı Ol", grammar:"İleri bağlaçlar & concession", topic:"Münazara, ikna edici dil", vocab:["arguably","on the contrary","to a certain extent","controversial","counterargument","concede","refute","advocate"]},
+      {id:25, title:"Patron Gibi Yaz Patron Gibi Konuş", grammar:"Formal register, Passive (formal)", topic:"E-posta, sunum, profesyonel iletişim", vocab:["proposal","feasible","stakeholder","negotiate","delegate","implement","draft","overview"]},
+      {id:26, title:"Felsefe Yapma Vakti Geldi", grammar:"İleri relative & participle clauses", topic:"Toplum, kültür, teknoloji söylemi", vocab:["phenomenon","perception","controversy","paradigm","notion","tendency","framework","implication"]},
+      {id:27, title:"Anadil Gibi Akıyor Artık", grammar:"Discourse markers, hedging language", topic:"Doğal sohbet, fikir yumuşatma", vocab:["sort of","to some extent","frankly","essentially","broadly speaking","as far as I know","tend to","i'd say"]},
+      {id:28, title:"Son Patlama B2 Provası", grammar:"Genel Tekrar — Tüm yapılar", topic:"Karma değerlendirme, mock exam", vocab:["review","consolidate","assess","proficiency","fluency","accuracy","achievement","certify"]},
+    ]},
+];
+
+const LESSON_TYPES = [
+  {key:"vocab", label:"Kelime", icon:"📚"},
+  {key:"grammar", label:"Gramer", icon:"🧩"},
+  {key:"reading", label:"Okuma", icon:"📖"},
+  {key:"listening", label:"Dinleme", icon:"🎧"},
+  {key:"speaking", label:"Konuşma", icon:"🎤"},
+  {key:"writing", label:"Yazma (AI Geri Bildirim)", icon:"✍️"},
+  {key:"quiz", label:"Ünite Testi", icon:"🏁"},
+];
+
+function allUnits(){ return CURRICULUM.flatMap(b => b.units.map(u => ({...u, blockId:b.id, blockTitle:b.title, blockColor:b.color}))); }
+function getUnit(id){ return allUnits().find(u => u.id === Number(id)); }
+function getBlockOfUnit(id){ return CURRICULUM.find(b => b.units.some(u => u.id === Number(id))); }
+
+// ---------- STATE ----------
+const DEFAULT_STATE = {
+  onboarded:false,
+  name:"",
+  xp:0,
+  streak:0,
+  lastActiveDate:null,
+  hearts:5,
+  heartsMax:5,
+  completedLessons:{},   // { "unitId:lessonKey": true }
+  unitScores:{},         // { unitId: {correct, total} }
+  currentUnit:1,
+  unlockedAchievements:{}, // { achievementId: true }
+  counters:{ aiInteractions:0, perfectQuizzes:0, writingCount:0, speakingCount:0 },
+  newlyUnlocked:[], // bir oturumda açılan başarımlar, ekranda gösterip temizlenir
+};
+
+let STATE = structuredClone(DEFAULT_STATE);
+
+async function loadState(){
+  try{
+    const res = await window.storage.get("user-state");
+    if(res && res.value){
+      STATE = Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(res.value));
+    }
+  }catch(e){ /* ilk kullanım, anahtar yok */ }
+}
+async function saveState(){
+  try{ await window.storage.set("user-state", JSON.stringify(STATE)); }
+  catch(e){ console.error("Kayıt hatası:", e); }
+}
+
+function isLessonDone(unitId, lessonKey){ return !!STATE.completedLessons[unitId+":"+lessonKey]; }
+function markLessonDone(unitId, lessonKey){ STATE.completedLessons[unitId+":"+lessonKey] = true; }
+function unitProgress(unitId){
+  const total = LESSON_TYPES.length;
+  let done = 0;
+  LESSON_TYPES.forEach(lt => { if(isLessonDone(unitId, lt.key)) done++; });
+  return {done, total, pct: Math.round(done/total*100)};
+}
+function isUnitComplete(unitId){ return unitProgress(unitId).done === LESSON_TYPES.length; }
+function isUnitUnlocked(unitId){
+  if(unitId === 1) return true;
+  return isUnitComplete(unitId - 1);
+}
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function bumpStreak(){
+  const today = todayStr();
+  if(STATE.lastActiveDate === today) return;
+  const yest = new Date(Date.now()-86400000).toISOString().slice(0,10);
+  STATE.streak = (STATE.lastActiveDate === yest) ? STATE.streak+1 : 1;
+  STATE.lastActiveDate = today;
+}
+
+// ============================================================
+// BAŞARIM MOTORU — 100 argo/şakacı başarımı kontrol eder
+// ============================================================
+function countCompletedUnits(){ return allUnits().filter(u => isUnitComplete(u.id)).length; }
+function countCompletedBlocks(){
+  return CURRICULUM.filter(b => b.units.every(u => isUnitComplete(u.id))).length;
+}
+
+function checkAchievements(){
+  const newlyEarned = [];
+  const completedUnits = countCompletedUnits();
+  const completedBlocks = countCompletedBlocks();
+
+  ACHIEVEMENTS.forEach(a => {
+    if(STATE.unlockedAchievements[a.id]) return; // zaten açık
+    let earned = false;
+    if(a.type === "streak") earned = STATE.streak >= a.target;
+    else if(a.type === "xp") earned = STATE.xp >= a.target;
+    else if(a.type === "unit") earned = isUnitComplete(a.target);
+    else if(a.type === "ai_interactions") earned = STATE.counters.aiInteractions >= a.target;
+    else if(a.type === "perfect_quiz") earned = STATE.counters.perfectQuizzes >= a.target;
+    else if(a.type === "writing_count") earned = STATE.counters.writingCount >= a.target;
+    else if(a.type === "speaking_count") earned = STATE.counters.speakingCount >= a.target;
+    else if(a.type === "block") earned = completedBlocks >= a.target;
+
+    if(earned){
+      STATE.unlockedAchievements[a.id] = true;
+      newlyEarned.push(a);
+    }
+  });
+  if(newlyEarned.length) STATE.newlyUnlocked.push(...newlyEarned.map(a=>a.id));
+  return newlyEarned;
+}
+
+function popNewlyUnlocked(){
+  const ids = STATE.newlyUnlocked;
+  STATE.newlyUnlocked = [];
+  return ids.map(id => ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean);
+}
+
+// ============================================================
+// AI ENTEGRASYONU — Anthropic API (Claude)
+// Not: Bu çağrılar yalnızca Claude.ai artifact ortamında kimlik
+// doğrulaması otomatik yapıldığı için çalışır. Bağımsız bir APK'ya
+// paketlenirse, kendi API anahtarınızla bir backend kurmanız gerekir.
+// ============================================================
+
+async function callClaude(systemPrompt, userPrompt, opts={}){
+  try{
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-6",
+        max_tokens: opts.maxTokens || 1000,
+        system: systemPrompt,
+        messages:[{role:"user", content:userPrompt}],
+      }),
+    });
+    const data = await res.json();
+    const text = (data.content||[]).map(b=>b.text||"").join("\n").trim();
+    return text;
+  }catch(e){
+    console.error("AI çağrısı başarısız:", e);
+    return null;
+  }
+}
+
+function stripJsonFence(text){
+  if(!text) return text;
+  return text.replace(/```json|```/g,"").trim();
+}
+
+// Yazma ödevi değerlendirmesi (AI destekli geri bildirim)
+async function aiGradeWriting(unit, userText){
+  const sys = `Sen deneyimli, teşvik edici ama dürüst bir İngilizce öğretmenisin. Bir öğrencinin (Türkçe konuşan, hedef seviye A2-B2 arası, şu an "${unit.title}" ünitesinde, konu: ${unit.topic}, hedef gramer: ${unit.grammar}) yazdığı metni değerlendireceksin.
+SADECE şu JSON formatında cevap ver, başka hiçbir şey yazma:
+{"score": <0-100 arası tam sayı>, "strengths": "<1-2 cümle, Türkçe, neyi iyi yaptığı>", "improvements": "<1-2 cümle, Türkçe, somut düzeltme önerisi>", "corrected": "<öğrencinin metninin düzeltilmiş hali, İngilizce>"}`;
+  const userPrompt = `Öğrencinin metni:\n"""${userText}"""`;
+  const raw = await callClaude(sys, userPrompt, {maxTokens:600});
+  if(!raw) return null;
+  try{ return JSON.parse(stripJsonFence(raw)); }
+  catch(e){ console.error("AI yanıtı parse edilemedi:", raw); return null; }
+}
+
+// Konuşma pratiği için AI değerlendirmesi (yazıya çevrilmiş cevap üzerinden)
+async function aiGradeSpeaking(unit, prompt, userAnswer){
+  const sys = `Sen bir İngilizce konuşma koçusun. Öğrenci (Türkçe konuşan, ${unit.grammar} yapısını pratik ediyor) sözlü olarak cevap verdi, bu metne döküldü. Akıcılık, doğal ifade ve hedef gramer kullanımına göre değerlendir.
+SADECE JSON döndür: {"score": <0-100>, "feedback": "<2-3 cümle Türkçe geri bildirim>", "betterVersion": "<daha akıcı/doğal bir İngilizce alternatif>"}`;
+  const userPrompt = `Soru/Senaryo: ${prompt}\nÖğrencinin cevabı: """${userAnswer}"""`;
+  const raw = await callClaude(sys, userPrompt, {maxTokens:500});
+  if(!raw) return null;
+  try{ return JSON.parse(stripJsonFence(raw)); }
+  catch(e){ return null; }
+}
+
+// Dinamik okuma parçası üretimi (her denemede farklı, sınırsız içerik)
+async function aiGenerateReading(unit){
+  const sys = `Sen bir İngilizce müfredat yazarısın. ${unit.topic} konusunda, ${unit.grammar} yapısını yoğun şekilde kullanan, öğrenci seviyesine uygun (A2-B2 arası, ünite ilerledikçe zorlaşan) kısa bir okuma parçası (90-130 kelime) yaz. Ardından parçayla ilgili 3 anlama sorusu (çoktan seçmeli, 4 şıklı) hazırla.
+SADECE JSON döndür: {"passage": "<İngilizce metin>", "questions": [{"q":"<soru>","options":["a","b","c","d"],"answerIndex":0}, ...3 adet]}`;
+  const raw = await callClaude(sys, `Ünite: ${unit.title}`, {maxTokens:900});
+  if(!raw) return null;
+  try{ return JSON.parse(stripJsonFence(raw)); }
+  catch(e){ return null; }
+}
+
+// Dinamik quiz üretimi (her ünite testi için benzersiz sorular)
+async function aiGenerateQuiz(unit){
+  const sys = `Sen bir İngilizce sınav hazırlayıcısısın. "${unit.title}" ünitesi (gramer: ${unit.grammar}, konu: ${unit.topic}, kelimeler: ${unit.vocab.join(", ")}) için 5 soruluk karma bir test hazırla: kelime, gramer ve anlam sorularını karıştır. Her soru çoktan seçmeli, 4 şık.
+SADECE JSON döndür: {"questions":[{"q":"<Türkçe veya İngilizce soru>","options":["a","b","c","d"],"answerIndex":0,"explain":"<doğru cevabın 1 cümlelik Türkçe açıklaması>"}, ...5 adet]}`;
+  const raw = await callClaude(sys, `Ünite ${unit.id}: ${unit.title}`, {maxTokens:1100});
+  if(!raw) return null;
+  try{ return JSON.parse(stripJsonFence(raw)); }
+  catch(e){ return null; }
+}
+
+// ============================================================
+// STATİK ALIŞTIRMA ÜRETİCİLERİ (AI çağrısı yapılamazsa devreye girer
+// veya hız için kelime alıştırmalarında varsayılan olarak kullanılır)
+// ============================================================
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+// Kelime ünitesi: kelime -> anlam eşleştirme (basit Türkçe ipucu yok,
+// İngilizce tanım + örnek cümle ile bağlam çıkarımı pratiği)
+const VOCAB_HINTS = {
+  "introduce":"to tell someone your name for the first time","occupation":"the job that you do","nationality":"the country you legally belong to",
+  "married":"having a husband or wife","single":"not married","neighbour":"a person who lives next to you",
+  "colleague":"a person you work with","hobby":"an activity you do for fun","routine":"things you do regularly in the same order",
+  "usually":"most of the time","rarely":"almost never","wake up":"to stop sleeping","commute":"to travel to work regularly",
+  "chores":"small household tasks","schedule":"a plan of when things happen","habit":"something you do often, almost automatically",
+  "sibling":"a brother or sister","relative":"a family member","in-law":"family by marriage","raise":"to bring up a child",
+  "spoil":"to give a child too much, making them difficult","resemble":"to look similar to","household":"all the people in a home",
+  "bond":"a close connection between people","currently":"happening right now","temporary":"lasting only a short time",
+  "meanwhile":"at the same time","interrupt":"to stop someone while they speak","pause":"a short stop",
+  "ongoing":"still happening, not finished","trend":"a general direction of change","session":"a period of an activity",
+  "memory":"something you remember","childhood":"the time when you were a child","used to":"describes a past habit that stopped",
+  "decade":"a period of ten years","incident":"an event, often unexpected","recall":"to remember something",
+  "nostalgia":"a feeling of missing the past","milestone":"an important point in progress","suddenly":"quickly, without warning",
+  "witness":"to see something happen","coincidence":"two things happening together by chance","background":"the setting behind the main action",
+  "scene":"the place where something happens","unexpectedly":"in a surprising way","intend":"to plan to do something",
+  "forecast":"a prediction about the future","arrange":"to plan or organize","postpone":"to move to a later time",
+  "anticipate":"to expect something will happen","likely":"probable","prospect":"a possibility for the future","deadline":"the latest time to finish something",
+  "achievement":"something successfully done","accomplish":"to succeed in doing something","experience":"knowledge gained by doing something",
+  "so far":"until now","recently":"not long ago","attempt":"to try","challenge":"something difficult that tests you",
+  "since":"from a point in the past until now","for":"describes a duration","duration":"the length of time something lasts",
+  "lately":"recently","persist":"to continue despite difficulty","progress":"forward movement or improvement","improvement":"a positive change",
+  "condition":"a requirement that must be true","consequence":"a result of an action","unless":"except if",
+  "provided that":"on the condition that","in case":"as a precaution","scenario":"a possible situation","outcome":"a result",
+  "assumption":"something believed without proof","imaginary":"not real, existing only in the mind","hypothetical":"based on an imagined situation",
+  "wish":"to want something that isn't true now","regret":"to feel sorry about a past action","fantasy":"an imagined, unrealistic idea",
+  "ideal":"perfect, the best possible","if only":"used to express a strong wish","suppose":"to imagine a situation",
+  "obligation":"something you must do","permission":"being allowed to do something","probability":"the chance of something happening",
+  "advisable":"sensible, recommended","forbidden":"not allowed","mandatory":"required, compulsory","optional":"not required, a choice",
+  "recommend":"to suggest something is good","compared to":"used to show a difference between two things","significantly":"in an important, noticeable way",
+  "slightly":"a little","by far":"used to emphasize a big difference","rather than":"instead of","preferable":"more desirable",
+  "equally":"in the same amount or way","contrast":"a clear difference between things","claim":"to state something as true",
+  "mention":"to say something briefly","according to":"as stated by","allegedly":"said to be true but not proven",
+  "quote":"to repeat someone's exact words","rumor":"unconfirmed information people talk about","announce":"to officially tell people something",
+  "deny":"to say something is not true","instruct":"to tell someone how to do something","inquire":"to ask for information",
+  "request":"to politely ask for something","demand":"to ask for something firmly","order":"to tell someone to do something",
+  "wonder":"to think curiously about something","ask whether":"to question if something is true","command":"a firm instruction",
+  "manufactured":"made in a factory","process":"a series of steps to achieve something","consist of":"to be made up of",
+  "designed by":"created by someone with a plan","carried out":"performed or completed","released":"made available to the public",
+  "established":"created and made official","involved":"taking part in something","define":"to explain the exact meaning of",
+  "describe":"to say what something is like","identify":"to recognize or name something","characteristic":"a typical feature",
+  "specific":"exact, particular","particular":"special, individual","refer to":"to mention or point to","relate":"to connect with",
+  "therefore":"as a result, for this reason","consequently":"as a result","despite":"without being affected by",
+  "in spite of":"although something is true","due to":"because of","as a result":"because of a previous action","however":"but, on the other hand",
+  "nevertheless":"in spite of that","regretfully":"with a feeling of regret","in hindsight":"looking back at past events with new understanding",
+  "presumably":"probably, as you would expect","must have":"used to express a strong belief about the past","criticize":"to point out faults",
+  "justify":"to give a good reason for something","evaluate":"to judge the value of something","reflect":"to think carefully about something",
+  "alternative":"another possible choice","had I known":"a formal way of saying 'if I had known'","otherwise":"if not, under different circumstances",
+  "circumstance":"a fact or condition connected to an event","speculate":"to guess without certain facts","in retrospect":"thinking about the past now",
+  "implication":"a possible effect or result","hypothetically":"in an imagined situation","underlying":"the basic, hidden cause",
+  "presumption":"an assumption taken as true","rationale":"the reason behind a decision","deduce":"to reach a conclusion by reasoning",
+  "attribute":"to say something is caused by","furthermore":"in addition, also","moreover":"in addition",
+  "in terms of":"considering, regarding","with regard to":"concerning","constitute":"to form or make up","demonstrate":"to clearly show",
+  "illustrate":"to explain with examples","perspective":"a way of viewing things","rarely":"almost never",
+  "not only...but also":"used to add emphasis between two facts","such was":"a formal way to emphasize degree","little did":"a formal way to say someone didn't know",
+  "emphasize":"to give special importance to","underline":"to show the importance of","stress":"to emphasize",
+  "highlight":"to draw attention to","arguably":"it can be reasonably argued that","on the contrary":"the opposite is true",
+  "to a certain extent":"partly, but not completely","controversial":"causing public disagreement","counterargument":"an opposing argument",
+  "concede":"to admit something is true","refute":"to prove something wrong","advocate":"to publicly support an idea",
+  "proposal":"a suggested plan","feasible":"possible to do","stakeholder":"a person with interest in a project",
+  "negotiate":"to discuss to reach an agreement","delegate":"to give a task to someone else","implement":"to put a plan into action",
+  "draft":"an early version of a document","overview":"a general summary","phenomenon":"an observable event or fact",
+  "perception":"the way something is understood","controversy":"public disagreement","paradigm":"a typical pattern or model",
+  "notion":"an idea or belief","tendency":"a likely way of behaving","framework":"a basic structure of ideas",
+  "sort of":"somewhat, used to soften a statement","to some extent":"partly","frankly":"speaking honestly",
+  "essentially":"basically, at the core","broadly speaking":"in general terms","as far as I know":"according to my knowledge",
+  "tend to":"to usually do something","i'd say":"used to give a personal opinion softly","review":"to look at again, examine",
+  "consolidate":"to make stronger or more solid","assess":"to judge or evaluate","proficiency":"a high level of skill",
+  "fluency":"the ability to speak smoothly","accuracy":"correctness","certify":"to officially confirm",
+};
+
+function buildVocabExercises(unit){
+  const words = unit.vocab;
+  return words.map((w, i) => {
+    const hint = VOCAB_HINTS[w] || "an important word for this unit";
+    const distractors = shuffle(words.filter(x=>x!==w)).slice(0,3);
+    const options = shuffle([w, ...distractors]);
+    return {
+      type:"mcq",
+      question:`Hangi kelime şu tanıma uyuyor?\n"${hint}"`,
+      options,
+      answer: w,
+    };
+  });
+}
+
+function buildGrammarExercises(unit){
+  // Basit şablon tabanlı gramer alıştırmaları — ünitenin yapısına göre kavramsal sorular
+  return [
+    {type:"mcq", question:`"${unit.grammar}" yapısı en çok hangi bağlamda kullanılır?`,
+      options: shuffle([unit.topic, "Resmi yemek tarifleri", "Matematik formülleri", "Hava durumu raporları sadece"]), answer: unit.topic},
+    {type:"fill", question:`Bu ünitenin hedef yapısı: "${unit.grammar}". Aşağıdaki boşluğa uygun kelimeyi yaz:\n\nI ____ to the gym every morning. (rutin bir alışkanlık)`,
+      answer:"go"},
+    {type:"mcq", question:"Hangi cümle dilbilgisi açısından doğru?",
+      options: shuffle(["She don't like coffee.", "She doesn't likes coffee.", "She doesn't like coffee.", "She not like coffee."]),
+      answer:"She doesn't like coffee."},
+  ];
+}
+
+function buildQuizFallback(unit){
+  const vocabQ = buildVocabExercises(unit).slice(0,3).map(q => ({q:q.question, options:q.options, answerIndex:q.options.indexOf(q.answer), explain:`Doğru cevap: ${q.answer}`}));
+  const grammarQ = buildGrammarExercises(unit).filter(q=>q.type==="mcq").map(q => ({q:q.question, options:q.options, answerIndex:q.options.indexOf(q.answer), explain:`Doğru cevap: ${q.answer}`}));
+  return {questions: shuffle([...vocabQ, ...grammarQ]).slice(0,5)};
+}
+
+function buildReadingFallback(unit){
+  return {
+    passage:`This unit focuses on "${unit.topic}". Learners practice the grammar point: ${unit.grammar}. Try to read this short text and answer the questions below about ${unit.title}.`,
+    questions:[
+      {q:"What is this unit mainly about?", options:[unit.topic, "Cooking recipes", "Sports rules", "Space travel"], answerIndex:0},
+    ],
+  };
+}
+
+// ============================================================
+// TTS — Tarayıcı içi sesli okuma (dinleme alıştırmaları için)
+// ============================================================
+function speak(text, rate=0.92){
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = rate;
+    window.speechSynthesis.speak(u);
+  }catch(e){ console.error("TTS desteklenmiyor:", e); }
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, ms=2200){
+  let t = document.getElementById("toast");
+  if(!t){ t = document.createElement("div"); t.id="toast"; t.className="toast"; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove("show"), ms);
+}
+
+// ============================================================
+// ROUTER / RENDER ENGINE
+// ============================================================
+const root = document.getElementById("app");
+let ROUTE = {screen:"loading", params:{}};
+let LESSON_SESSION = null; // { unitId, lessonKey, exercises:[], idx, correct, total }
+
+function go(screen, params={}){
+  ROUTE = {screen, params};
+  render();
+  window.scrollTo(0,0);
+}
+
+async function init(){
+  await loadState();
+  if(!STATE.onboarded){ go("onboarding"); }
+  else { bumpStreak(); await saveState(); go("home"); }
+}
+
+function render(){
+  root.innerHTML = "";
+  const map = {
+    loading: renderLoading,
+    onboarding: renderOnboarding,
+    home: renderHome,
+    path: renderPath,
+    unit: renderUnitDetail,
+    lesson: renderLesson,
+    profile: renderProfile,
+    achievements: renderAchievements,
+  };
+  (map[ROUTE.screen] || renderHome)();
+}
+
+function renderLoading(){
+  root.innerHTML = `<div class="screen active" style="align-items:center;justify-content:center;background:var(--ink); gap:10px;">
+    <div style="font-size:54px; animation:cinoBounce .9s ease-in-out infinite;">🐲</div>
+    <div style="color:white; font-weight:800; font-family:'Fredoka'; font-size:16px;">Cino geliyor...</div>
+  </div>
+  <style>@keyframes cinoBounce{0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);}}</style>`;
+}
+
+// ============================================================
+// ONBOARDING
+// ============================================================
+let onbStep = 0;
+const ONB_SLIDES = [
+  {emoji:"🐲", title:"Selam, Ben Cino!", text:"7 ay sonra İngilizce'yi su gibi içeceksin. Patikamda 28 ünite, bir sürü oyun ve yanında hep ben varım."},
+  {emoji:"🤖", title:"AI Yanında, Sınır Yok", text:"Yazdığın her şeyi okuyup düzeltirim, konuştuğunda dinlerim, her testte sana özel sorular hazırlarım."},
+  {emoji:"🏆", title:"100 Başarım Seni Bekliyor", text:"Seri tut, puan topla, rozetleri avla. Bazıları çok saçma isimli, gör bak."},
+];
+
+function renderOnboarding(){
+  const s = ONB_SLIDES[onbStep];
+  const isLast = onbStep === ONB_SLIDES.length - 1;
+  const screen = document.createElement("div");
+  screen.className = "screen active";
+  screen.innerHTML = `
+    <div class="onb-wrap">
+      <div class="emoji-big">${s.emoji}</div>
+      <h1 class="display">${s.title}</h1>
+      <p>${s.text}</p>
+      ${isLast ? `
+        <input id="nameInput" placeholder="Adın ne?" maxlength="20"
+          style="border:2px solid var(--line); border-radius:14px; padding:14px 16px; font-size:16px; font-family:inherit; margin-bottom:16px; text-align:center;">
+      ` : ""}
+      <button class="btn-primary" id="onbNext">${isLast ? "Yolculuğa Başla 🚀" : "Devam Et"}</button>
+      <div class="dot-row">
+        ${ONB_SLIDES.map((_,i)=>`<div class="dot ${i===onbStep?'on':''}"></div>`).join("")}
+      </div>
+    </div>`;
+  root.appendChild(screen);
+
+  document.getElementById("onbNext").onclick = async () => {
+    if(isLast){
+      const nameVal = document.getElementById("nameInput").value.trim();
+      STATE.name = nameVal || "Öğrenci";
+      STATE.onboarded = true;
+      bumpStreak();
+      await saveState();
+      go("home");
+    } else {
+      onbStep++;
+      render();
+    }
+  };
+}
+
+// ============================================================
+// HOME (Ana Ekran)
+// ============================================================
+function currentBlockInfo(){
+  const block = getBlockOfUnit(STATE.currentUnit) || CURRICULUM[0];
+  const doneInBlock = block.units.filter(u => isUnitComplete(u.id)).length;
+  return {block, doneInBlock, totalInBlock: block.units.length};
+}
+
+function renderBottomNav(active){
+  const items = [
+    {key:"home", icon:"🏠", label:"Ana Sayfa"},
+    {key:"path", icon:"🗺️", label:"Patika"},
+    {key:"profile", icon:"👤", label:"Profil"},
+  ];
+  const nav = document.createElement("div");
+  nav.className = "bottom-nav";
+  nav.innerHTML = items.map(it => `
+    <button data-go="${it.key}" class="${active===it.key?'active':''}">
+      <span class="nic">${it.icon}</span><span>${it.label}</span>
+    </button>`).join("");
+  nav.querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.go));
+  return nav;
+}
+
+function renderHome(){
+  const {block, doneInBlock, totalInBlock} = currentBlockInfo();
+  const unit = getUnit(STATE.currentUnit);
+  const prog = unitProgress(unit.id);
+
+  const screen = document.createElement("div");
+  screen.className = "screen active";
+  screen.innerHTML = `
+    <div class="content" style="padding:0;">
+      <div class="home-header">
+        <div class="home-row">
+          <div class="pill">🔥 <span>${STATE.streak}</span></div>
+          <div class="pill">⭐ <span>${STATE.xp} XP</span></div>
+          <div class="pill">❤️ <span>${STATE.hearts}/${STATE.heartsMax}</span></div>
+        </div>
+        <div class="greeting">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:32px;">🐲</span>
+            <div>
+              <h1 class="display" style="margin:0; font-size:20px;">Selam ${STATE.name}!</h1>
+              <p style="margin:0;">Cino: "Bugün de gelmişsin, gurur duydum."</p>
+            </div>
+          </div>
+        </div>
+        <div class="block-progress">
+          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+            <span>${block.title} · ${block.level}</span>
+            <span>${doneInBlock}/${totalInBlock} ünite</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(doneInBlock/totalInBlock*100)}%"></div></div>
+        </div>
+      </div>
+
+      <div style="padding:20px 18px;">
+        <h2 class="section-title">Devam Et</h2>
+        <div class="lesson-row" id="continueCard" style="cursor:pointer;">
+          <div class="ic" style="background:${block.color}22; font-size:22px;">📍</div>
+          <div class="meta">
+            <div class="t">Ünite ${unit.id}: ${unit.title}</div>
+            <div class="s">${prog.done}/${prog.total} ders tamamlandı · ${unit.grammar}</div>
+          </div>
+          <div class="chev">›</div>
+        </div>
+
+        <h2 class="section-title">Hızlı Pratik</h2>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-outline-teal" style="flex:1;" id="quickVocab">🎲 Rastgele Kelime</button>
+          <button class="btn-outline-teal" style="flex:1;" id="quickSpeak">🎤 Konuşma Pratiği</button>
+        </div>
+      </div>
+    </div>
+  `;
+  root.appendChild(screen);
+  root.appendChild(renderBottomNav("home"));
+
+  document.getElementById("continueCard").onclick = () => go("unit", {unitId: unit.id});
+  document.getElementById("quickVocab").onclick = () => go("lesson", {unitId: unit.id, lessonKey:"vocab"});
+  document.getElementById("quickSpeak").onclick = () => go("lesson", {unitId: unit.id, lessonKey:"speaking"});
+}
+
+// ============================================================
+// PATH (Ağaç kökü gibi dallanan ünite haritası — SVG tabanlı)
+// ============================================================
+function renderPath(){
+  const screen = document.createElement("div");
+  screen.className = "screen active";
+
+  const NODE_R = 30;          // düğüm yarıçapı
+  const ROW_H = 108;          // satırlar arası dikey boşluk
+  const CENTER_X = 180;       // gövde x ekseni
+  const SWING = 95;           // dallanma genliği (sağa/sola kayma)
+
+  let svgParts = [];
+  let nodeHtmlParts = [];
+  let blockLabelParts = [];
+  let y = 50;
+  let globalRowIndex = 0;
+
+  CURRICULUM.forEach((block, blockIdx) => {
+    blockLabelParts.push({y, title:block.title, level:block.level, weeks:block.weeks, color:block.color});
+    y += 64;
+
+    let prevX = CENTER_X;
+    let prevY = y - 20;
+
+    block.units.forEach((u, idx) => {
+      // Dallanma deseni: kök gövdesi ortada gidip her 2-3 ünitede bir dala kayıyor
+      const wobble = Math.sin(globalRowIndex * 1.3) * SWING;
+      const x = CENTER_X + wobble;
+
+      const unlocked = isUnitUnlocked(u.id);
+      const done = isUnitComplete(u.id);
+      const isCurrent = !done && unlocked && u.id === STATE.currentUnit;
+
+      // Bağlantı eğrisi (kök dalı gibi yumuşak Bezier)
+      const midY = (prevY + y) / 2;
+      svgParts.push(`<path d="M ${prevX} ${prevY} C ${prevX} ${midY}, ${x} ${midY}, ${x} ${y}"
+        stroke="${unlocked ? '#D8D4C8' : '#E7E3D8'}" stroke-width="7" fill="none" stroke-linecap="round" />`);
+
+      const fillColor = done ? "#3DD9C5" : (isCurrent ? "#FF6B4A" : (unlocked ? block.color : "#F3F1EA"));
+      const strokeColor = unlocked ? "none" : "#E7E3D8";
+      const icon = done ? "✓" : (unlocked ? "▶" : "🔒");
+      const textColor = done || isCurrent ? "white" : (unlocked ? "#1F2937" : "#B8B4A4");
+
+      nodeHtmlParts.push(`
+        <button class="tree-node ${isCurrent ? 'tree-current' : ''}" data-unit="${u.id}" ${unlocked ? "" : "disabled"}
+          style="left:${x - NODE_R}px; top:${y - NODE_R}px; width:${NODE_R*2}px; height:${NODE_R*2}px;
+          background:${fillColor}; color:${textColor}; ${strokeColor!=='none' ? `border:2px dashed ${strokeColor};` : 'border:none;'}">
+          <span style="font-size:18px;">${icon}</span>
+        </button>
+        <div class="tree-label" style="left:${x}px; top:${y + NODE_R + 6}px;">${u.id}. ${u.title}</div>
+      `);
+
+      prevX = x; prevY = y;
+      y += ROW_H;
+      globalRowIndex++;
+    });
+    y += 30;
+  });
+
+  const totalHeight = y + 40;
+
+  screen.innerHTML = `
+    <div class="topbar"><div style="font-weight:800; font-family:'Fredoka'; font-size:17px;">🐲 Cino'nun Patikası</div><div></div></div>
+    <div class="content" style="padding:0 0 90px;">
+      <div style="position:relative; width:100%; max-width:480px; margin:0 auto; height:${totalHeight}px;">
+        <svg width="100%" height="${totalHeight}" viewBox="0 0 360 ${totalHeight}" preserveAspectRatio="xMidYMin meet"
+          style="position:absolute; top:0; left:0;">
+          ${svgParts.join("")}
+        </svg>
+        ${blockLabelParts.map(b => `
+          <div style="position:absolute; top:${b.y - 56}px; left:0; right:0; text-align:center;">
+            <h2 class="display" style="font-size:18px; margin:0; color:${b.color === '#FFB648' ? '#B8841F' : b.color};">${b.title}</h2>
+            <span style="font-size:12px; color:var(--ink-soft); font-weight:600;">${b.level} · ${b.weeks}</span>
+          </div>`).join("")}
+        ${nodeHtmlParts.join("")}
+      </div>
+    </div>
+  `;
+  root.appendChild(screen);
+  root.appendChild(renderBottomNav("path"));
+
+  screen.querySelectorAll(".tree-node[data-unit]").forEach(btn => {
+    btn.onclick = () => go("unit", {unitId: Number(btn.dataset.unit)});
+  });
+}
+
+// ============================================================
+// UNIT DETAIL (Ünite içindeki ders listesi)
+// ============================================================
+function renderUnitDetail(){
+  const unitId = Number(ROUTE.params.unitId);
+  const unit = getUnit(unitId);
+  const unlocked = isUnitUnlocked(unitId);
+
+  const screen = document.createElement("div");
+  screen.className = "screen active";
+  screen.innerHTML = `
+    <div class="topbar">
+      <button class="back-btn" id="backBtn">←</button>
+      <div style="font-weight:800; font-family:'Fredoka'; font-size:15px;">Ünite ${unit.id}</div>
+      <div style="width:38px;"></div>
+    </div>
+    <div class="content">
+      <div class="unit-hero">
+        <div class="badge">${unit.grammar}</div>
+        <h1 class="display">${unit.title}</h1>
+        <p>${unit.topic}</p>
+      </div>
+      ${!unlocked ? `
+        <div style="text-align:center; padding:30px 10px; color:var(--ink-soft);">
+          🔒 Bu üniteye ulaşmak için önceki üniteyi tamamlamalısın.
+        </div>
+      ` : `
+        <div class="lesson-list">
+          ${LESSON_TYPES.map(lt => {
+            const done = isLessonDone(unit.id, lt.key);
+            return `
+              <button class="lesson-row ${done?'done':''}" data-lesson="${lt.key}" style="width:100%; text-align:left;">
+                <div class="ic">${lt.icon}</div>
+                <div class="meta">
+                  <div class="t">${lt.label}</div>
+                  <div class="s">${done ? "Tamamlandı" : "Henüz başlanmadı"}</div>
+                </div>
+                <div class="chev">${done ? '<span class="check">✓</span>' : '›'}</div>
+              </button>`;
+          }).join("")}
+        </div>
+      `}
+    </div>
+  `;
+  root.appendChild(screen);
+
+  document.getElementById("backBtn").onclick = () => go("path");
+  if(unlocked){
+    screen.querySelectorAll(".lesson-row").forEach(row => {
+      row.onclick = () => go("lesson", {unitId: unit.id, lessonKey: row.dataset.lesson});
+    });
+  }
+}
+
+// ============================================================
+// LESSON ENGINE — Ders/Alıştırma Motoru
+// ============================================================
+
+async function renderLesson(){
+  const unitId = Number(ROUTE.params.unitId);
+  const lessonKey = ROUTE.params.lessonKey;
+  const unit = getUnit(unitId);
+
+  // Oturum başlatılmamışsa kur
+  if(!LESSON_SESSION || LESSON_SESSION.unitId !== unitId || LESSON_SESSION.lessonKey !== lessonKey){
+    renderLessonLoading(lessonKey);
+    LESSON_SESSION = await buildLessonSession(unit, lessonKey);
+    renderLessonScreen();
+    return;
+  }
+  renderLessonScreen();
+}
+
+function renderLessonLoading(lessonKey){
+  const msgs = {
+    vocab:"Kelimeler geliyor...", grammar:"Gramer hazır oluyor...",
+    reading:"Cino senin için metin yazıyor...", listening:"Ses ayarlanıyor...",
+    speaking:"Mikrofon ısınıyor...", writing:"Kalem hazırlanıyor...",
+    quiz:"Cino sana özel sorular kuruyor...",
+  };
+  root.innerHTML = `<div class="screen active" style="align-items:center;justify-content:center;gap:10px;">
+    <div style="font-size:38px; animation:cinoBounce .8s ease-in-out infinite;">🐲</div>
+    <p style="color:var(--ink-soft); font-weight:700; font-size:13px;">${msgs[lessonKey]||"Hazırlanıyor..."}</p>
+  </div>`;
+}
+
+async function buildLessonSession(unit, lessonKey){
+  const base = {unitId:unit.id, lessonKey, idx:0, correct:0, exercises:[], extra:{}};
+
+  if(lessonKey === "vocab"){
+    base.exercises = buildVocabExercises(unit);
+  }
+  else if(lessonKey === "grammar"){
+    base.exercises = buildGrammarExercises(unit);
+  }
+  else if(lessonKey === "reading"){
+    let data = await aiGenerateReading(unit);
+    STATE.counters.aiInteractions++;
+    if(!data || !data.passage) data = buildReadingFallback(unit);
+    base.extra.passage = data.passage;
+    base.exercises = (data.questions||[]).map(q => ({
+      type:"mcq", question:q.q, options:q.options, answer:q.options[q.answerIndex]
+    }));
+  }
+  else if(lessonKey === "listening"){
+    // Dinleme: kelime listesinden cümleler, TTS ile okunur, boşluk doldurma
+    base.exercises = unit.vocab.slice(0,5).map(w => ({
+      type:"listen-fill", audioText:`Listen carefully: "${w}" is an important word in this unit. Can you spell it?`,
+      word:w, question:"Duyduğun kelimeyi yaz:",
+    }));
+  }
+  else if(lessonKey === "speaking"){
+    base.exercises = [{type:"speaking"}]; // Tek "ekran" — içinde çok turlu sesli sohbet akışı var
+  }
+  else if(lessonKey === "writing"){
+    base.exercises = [
+      {type:"writing", prompt:`"${unit.topic}" konusunda, "${unit.grammar}" yapısını kullanarak en az 4 cümlelik kısa bir paragraf yaz.`},
+    ];
+  }
+  else if(lessonKey === "quiz"){
+    let data = await aiGenerateQuiz(unit);
+    STATE.counters.aiInteractions++;
+    if(!data || !data.questions || !data.questions.length) data = buildQuizFallback(unit);
+    base.exercises = data.questions.map(q => ({
+      type:"mcq-explain", question:q.q, options:q.options, answer:q.options[q.answerIndex], explain:q.explain
+    }));
+  }
+  return base;
+}
+
+// ---------- Lesson screen shell (top bar + progress + content) ----------
+function renderLessonScreen(){
+  const s = LESSON_SESSION;
+  const unit = getUnit(s.unitId);
+  const total = s.exercises.length;
+  const pct = Math.round((s.idx/total)*100);
+
+  const screen = document.createElement("div");
+  screen.className = "screen active";
+  screen.innerHTML = `
+    <div class="topbar">
+      <button class="back-btn" id="exitBtn">✕</button>
+      <div class="lesson-progress-track"><div class="lesson-progress-fill" style="width:${pct}%"></div></div>
+      <div class="hearts">❤️ ${STATE.hearts}</div>
+    </div>
+    <div class="content" id="lessonContent"></div>
+  `;
+  root.appendChild(screen);
+  document.getElementById("exitBtn").onclick = () => { LESSON_SESSION = null; go("unit", {unitId: s.unitId}); };
+
+  if(s.idx >= total){ renderLessonComplete(); return; }
+
+  const ex = s.exercises[s.idx];
+  const holder = document.getElementById("lessonContent");
+
+  if(ex.type === "mcq" || ex.type === "mcq-explain") renderMcq(holder, ex);
+  else if(ex.type === "fill") renderFill(holder, ex);
+  else if(ex.type === "listen-fill") renderListenFill(holder, ex);
+  else if(ex.type === "speaking") renderSpeaking(holder, ex);
+  else if(ex.type === "writing") renderWriting(holder, ex);
+
+  // Okuma dersinde, ilk soru öncesi metni göster
+  if(s.lessonKey === "reading" && s.idx === 0 && s.extra.passage){
+    const passageBox = document.createElement("div");
+    passageBox.style.cssText = "background:white; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:18px; font-size:15px; line-height:1.6;";
+    passageBox.innerHTML = `<div style="font-weight:800; font-size:12px; color:var(--indigo-dark); margin-bottom:8px;">📖 OKUMA METNİ</div>${ex_escapeHtml(s.extra.passage)}
+      <button id="readAloudBtn" style="margin-top:10px; color:var(--indigo); font-weight:700; font-size:13px;">🔊 Sesli Dinle</button>`;
+    holder.prepend(passageBox);
+    document.getElementById("readAloudBtn").onclick = () => speak(s.extra.passage);
+  } else if(s.lessonKey === "reading" && s.extra.passage){
+    const recap = document.createElement("div");
+    recap.style.cssText = "background:var(--paper-dim); border-radius:12px; padding:10px 14px; margin-bottom:14px; font-size:12px; color:var(--ink-soft);";
+    recap.innerHTML = `📖 Metni hatırlamak için: <button id="readAloudBtn2" style="color:var(--indigo-dark); font-weight:700;">tekrar dinle</button>`;
+    holder.prepend(recap);
+    document.getElementById("readAloudBtn2").onclick = () => speak(s.extra.passage);
+  }
+}
+
+function ex_escapeHtml(str){
+  const div = document.createElement("div"); div.textContent = str; return div.innerHTML;
+}
+
+// ---------- MCQ ----------
+function renderMcq(holder, ex){
+  const div = document.createElement("div");
+  div.innerHTML = `
+    <div class="exercise-q">${ex_escapeHtml(ex.question)}</div>
+    <div class="option-grid">
+      ${ex.options.map((o,i) => `<button class="option-card" data-opt="${ex_escapeHtml(o)}">${ex_escapeHtml(o)}</button>`).join("")}
+    </div>
+  `;
+  holder.appendChild(div);
+  div.querySelectorAll(".option-card").forEach(btn => {
+    btn.onclick = () => {
+      div.querySelectorAll(".option-card").forEach(b=>b.disabled=true);
+      const isCorrect = btn.dataset.opt === ex.answer;
+      btn.classList.add(isCorrect ? "correct" : "wrong");
+      if(!isCorrect){
+        div.querySelectorAll(".option-card").forEach(b => { if(b.dataset.opt === ex.answer) b.classList.add("correct"); });
+      }
+      showFeedbackFooter(isCorrect, ex.explain || null);
+    };
+  });
+}
+
+// ---------- Fill in the blank ----------
+function renderFill(holder, ex){
+  const div = document.createElement("div");
+  div.innerHTML = `
+    <div class="exercise-q">${ex_escapeHtml(ex.question)}</div>
+    <input class="fill-blank-box" id="fillInput" placeholder="Cevabını yaz...">
+    <button class="btn-primary" id="fillSubmit" style="margin-top:16px;">Kontrol Et</button>
+  `;
+  holder.appendChild(div);
+  document.getElementById("fillSubmit").onclick = () => {
+    const val = document.getElementById("fillInput").value.trim().toLowerCase();
+    const isCorrect = val === ex.answer.toLowerCase();
+    document.getElementById("fillInput").disabled = true;
+    document.getElementById("fillSubmit").disabled = true;
+    showFeedbackFooter(isCorrect, isCorrect ? null : `Doğru cevap: "${ex.answer}"`);
+  };
+}
+
+// ---------- Listening fill ----------
+function renderListenFill(holder, ex){
+  const div = document.createElement("div");
+  div.innerHTML = `
+    <div class="exercise-q" style="text-align:center;">${ex.question}</div>
+    <button class="audio-btn" id="playAudio">🔊</button>
+    <input class="fill-blank-box" id="listenInput" placeholder="Kelimeyi yaz..." autocomplete="off" autocapitalize="off">
+    <button class="btn-primary" id="listenSubmit" style="margin-top:16px;">Kontrol Et</button>
+  `;
+  holder.appendChild(div);
+  const playAudio = () => speak(ex.audioText);
+  document.getElementById("playAudio").onclick = playAudio;
+  setTimeout(playAudio, 400);
+  document.getElementById("listenSubmit").onclick = () => {
+    const val = document.getElementById("listenInput").value.trim().toLowerCase();
+    const isCorrect = val === ex.word.toLowerCase();
+    document.getElementById("listenInput").disabled = true;
+    document.getElementById("listenSubmit").disabled = true;
+    showFeedbackFooter(isCorrect, isCorrect ? null : `Doğru cevap: "${ex.word}"`);
+  };
+}
+
+// ---------- Speaking (recorded as text, graded by AI) ----------
+// ---------- KONUŞMA: Gerçek sesli AI sohbeti (mikrofon + TTS) ----------
+// Web Speech API tarayıcı içi mikrofon tanıma kullanır — ücretsiz, kuruluma gerek yok.
+// AI, konuya göre soru sorar -> sen mikrofonla cevap verirsin -> AI dinler, düzeltir, yeni soru sorar.
+let VOICE_CHAT = null; // { unit, turns:[{role,text}], recognizing, turnCount }
+
+function getSpeechRecognition(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return null;
+  const rec = new SR();
+  rec.lang = "en-US";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  return rec;
+}
+
+async function aiNextSpeakingTurn(unit, history, userReply){
+  const sys = `Sen Cino adında, sıcak ve eğlenceli bir İngilizce konuşma koçusun (ejderha karakteri). Öğrenci (Türkçe konuşan, A2-B2 arası, "${unit.title}" ünitesinde, hedef gramer: ${unit.grammar}, konu: ${unit.topic}) seninle SESLİ İngilizce sohbet pratiği yapıyor.
+Görevin: kısa geri bildirim ver (varsa hatasını nazikçe düzelt) ve konuşmayı sürdürecek YENİ bir soru sor. Her zaman İngilizce konuş (öğrenci İngilizce pratik yapıyor), basit ve seviyeye uygun ol.
+SADECE JSON döndür: {"feedback": "<varsa kısa düzeltme, yoksa boş string>", "reply": "<Cino'nun söyleyeceği, öğrenciye sorduğu doğal İngilizce cümle/soru, 1-2 cümle>"}`;
+  const historyText = history.map(h => `${h.role === "ai" ? "Cino" : "Öğrenci"}: ${h.text}`).join("\n");
+  const userPrompt = userReply
+    ? `Önceki konuşma:\n${historyText}\n\nÖğrencinin son cevabı: "${userReply}"\n\nŞimdi geri bildirim ver ve yeni bir soru sor.`
+    : `Sohbeti başlat. Öğrenciye "${unit.topic}" konusunda basit, samimi bir açılış sorusu sor.`;
+  const raw = await callClaude(sys, userPrompt, {maxTokens:300});
+  if(!raw) return null;
+  try{ return JSON.parse(stripJsonFence(raw)); }
+  catch(e){ return null; }
+}
+
+function renderSpeaking(holder, ex){
+  const unit = getUnit(LESSON_SESSION.unitId);
+  const hasSR = !!getSpeechRecognition();
+
+  if(!VOICE_CHAT || VOICE_CHAT.unitId !== unit.id){
+    VOICE_CHAT = {unitId: unit.id, turns:[], turnCount:0, maxTurns:4};
+  }
+
+  const div = document.createElement("div");
+  div.innerHTML = `
+    <div style="text-align:center; margin-bottom:6px;">
+      <span style="font-size:40px;">🐲</span>
+      <p style="font-weight:800; font-size:14px; color:var(--ink-soft); margin:4px 0 0;">Cino ile Sesli Sohbet</p>
+      ${!hasSR ? `<p style="font-size:12px; color:var(--coral-dark); margin-top:4px;">Tarayıcın mikrofon tanımayı desteklemiyor, yazarak da devam edebilirsin.</p>` : ""}
+    </div>
+    <div id="voiceChatLog" style="display:flex; flex-direction:column; gap:10px; margin:14px 0; max-height:300px; overflow-y:auto;"></div>
+    <div id="voiceChatControls"></div>
+  `;
+  holder.appendChild(div);
+
+  renderVoiceChatLog();
+  if(VOICE_CHAT.turns.length === 0) startVoiceChat(unit);
+  else renderVoiceChatControls(hasSR);
+}
+
+function renderVoiceChatLog(){
+  const logEl = document.getElementById("voiceChatLog");
+  if(!logEl) return;
+  logEl.innerHTML = VOICE_CHAT.turns.map(t => `
+    <div style="display:flex; ${t.role==='ai' ? '' : 'justify-content:flex-end;'}">
+      <div style="max-width:80%; padding:10px 14px; border-radius:14px; font-size:14px; line-height:1.4;
+        background:${t.role==='ai' ? 'var(--paper-dim)' : 'var(--indigo)'}; color:${t.role==='ai' ? 'var(--ink)' : 'white'};">
+        ${t.role==='ai' ? '🐲 ' : ''}${ex_escapeHtml(t.text)}
+        ${t.feedback ? `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(0,0,0,0.1); font-size:12px; color:var(--coral-dark); font-weight:600;">💡 ${ex_escapeHtml(t.feedback)}</div>` : ""}
+      </div>
+    </div>`).join("");
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+async function startVoiceChat(unit){
+  const controls = document.getElementById("voiceChatControls");
+  controls.innerHTML = `<div style="text-align:center; padding:20px;"><span class="spinner" style="border-color:rgba(124,124,232,.25); border-top-color:var(--indigo);"></span></div>`;
+  const turn = await aiNextSpeakingTurn(unit, []);
+  STATE.counters.aiInteractions++;
+  const reply = turn ? turn.reply : `Hi! Let's talk about ${unit.topic}. Can you tell me something about it?`;
+  VOICE_CHAT.turns.push({role:"ai", text: reply});
+  renderVoiceChatLog();
+  speak(reply);
+  renderVoiceChatControls(!!getSpeechRecognition());
+}
+
+function renderVoiceChatControls(hasSR){
+  const controls = document.getElementById("voiceChatControls");
+  const isLastTurn = VOICE_CHAT.turnCount >= VOICE_CHAT.maxTurns;
+
+  if(isLastTurn){
+    controls.innerHTML = `<button class="btn-primary" id="finishVoiceChat" style="margin-top:10px;">Sohbeti Bitir ✓</button>`;
+    document.getElementById("finishVoiceChat").onclick = () => {
+      STATE.counters.speakingCount++;
+      VOICE_CHAT = null;
+      showFeedbackFooter(true, null, true);
+    };
+    return;
+  }
+
+  controls.innerHTML = `
+    <div style="display:flex; gap:10px; align-items:center; margin-top:6px;">
+      <button class="audio-btn" id="micBtn" style="margin:0; ${hasSR ? '' : 'opacity:.4;'}">🎤</button>
+      <input class="fill-blank-box" id="voiceTextInput" placeholder="${hasSR ? 'Mikrofona basıp konuş, ya da buraya yaz' : 'Cevabını yaz'}" style="margin:0;">
+    </div>
+    <button class="btn-primary" id="sendVoiceBtn" style="margin-top:12px;">Gönder</button>
+  `;
+
+  const micBtn = document.getElementById("micBtn");
+  const textInput = document.getElementById("voiceTextInput");
+
+  if(hasSR){
+    micBtn.onclick = () => {
+      const rec = getSpeechRecognition();
+      micBtn.style.background = "var(--coral)";
+      micBtn.textContent = "👂";
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        textInput.value = transcript;
+        micBtn.style.background = "var(--indigo)";
+        micBtn.textContent = "🎤";
+      };
+      rec.onerror = () => { micBtn.style.background = "var(--indigo)"; micBtn.textContent = "🎤"; showToast("Mikrofon algılanamadı, yazabilirsin."); };
+      rec.onend = () => { micBtn.style.background = "var(--indigo)"; micBtn.textContent = "🎤"; };
+      try{ rec.start(); }catch(e){ showToast("Mikrofon başlatılamadı."); }
+    };
+  }
+
+  document.getElementById("sendVoiceBtn").onclick = async () => {
+    const val = textInput.value.trim();
+    if(val.length < 2){ showToast("Önce bir şey söyle ya da yaz."); return; }
+    const sendBtn = document.getElementById("sendVoiceBtn");
+    sendBtn.disabled = true;
+    sendBtn.innerHTML = `<span class="spinner" style="width:14px;height:14px;border-width:2px;"></span> Cino dinliyor...`;
+
+    VOICE_CHAT.turns.push({role:"user", text: val});
+    renderVoiceChatLog();
+
+    const unit = getUnit(LESSON_SESSION.unitId);
+    const turn = await aiNextSpeakingTurn(unit, VOICE_CHAT.turns.slice(0,-1), val);
+    STATE.counters.aiInteractions++;
+    VOICE_CHAT.turnCount++;
+
+    if(turn){
+      VOICE_CHAT.turns.push({role:"ai", text: turn.reply, feedback: turn.feedback});
+      speak(turn.reply);
+    } else {
+      VOICE_CHAT.turns.push({role:"ai", text:"Nice! Let's keep going — tell me more.", feedback:""});
+    }
+    renderVoiceChatLog();
+    renderVoiceChatControls(hasSR);
+  };
+}
+
+// ---------- Writing (graded by AI) ----------
+function renderWriting(holder, ex){
+  const div = document.createElement("div");
+  div.innerHTML = `
+    <div class="exercise-q">✍️ ${ex_escapeHtml(ex.prompt)}</div>
+    <textarea class="writing-textarea" id="writeInput" placeholder="Paragrafını buraya yaz (İngilizce)..."></textarea>
+    <div class="word-count" id="wcount">0 kelime</div>
+    <button class="btn-primary" id="writeSubmit" style="margin-top:10px;">
+      <span id="writeBtnText">AI Değerlendirsin</span>
+    </button>
+    <div id="aiResultHolder"></div>
+  `;
+  holder.appendChild(div);
+  const ta = document.getElementById("writeInput");
+  ta.addEventListener("input", () => {
+    const wc = ta.value.trim().split(/\s+/).filter(Boolean).length;
+    document.getElementById("wcount").textContent = `${wc} kelime`;
+  });
+  document.getElementById("writeSubmit").onclick = async () => {
+    const val = ta.value.trim();
+    if(val.split(/\s+/).filter(Boolean).length < 8){ showToast("Biraz daha uzun yazmayı dene (en az 8 kelime)."); return; }
+    const btn = document.getElementById("writeSubmit");
+    btn.disabled = true;
+    document.getElementById("writeBtnText").innerHTML = `<span class="spinner" style="width:14px;height:14px;border-width:2px;"></span> Değerlendiriliyor...`;
+    const unit = getUnit(LESSON_SESSION.unitId);
+    const result = await aiGradeWriting(unit, val);
+    STATE.counters.aiInteractions++;
+    STATE.counters.writingCount++;
+    renderAiResultCard(document.getElementById("aiResultHolder"), result, "writing");
+    btn.remove();
+    showFeedbackFooter(true, null, true);
+  };
+}
+
+function renderAiResultCard(holder, result, kind){
+  if(!result){
+    holder.innerHTML = `<div class="ai-card"><div class="ai-head">🤖 AI Geri Bildirim</div>
+      <div class="ai-body">Şu anda AI değerlendirmesine ulaşılamadı. Bu özellik Claude.ai içinde (artifact olarak) çalışırken aktiftir. Cevabını kaydettik, ilerleyebilirsin.</div></div>`;
+    return;
+  }
+  if(kind === "writing"){
+    holder.innerHTML = `<div class="ai-card">
+      <div class="ai-head">🤖 AI Geri Bildirim</div>
+      <div class="ai-score">⭐ ${result.score}/100</div>
+      <div class="ai-body">
+        <p><span class="good">✓ Güçlü yanlar:</span> ${ex_escapeHtml(result.strengths||"")}</p>
+        <p><b>→ Geliştirilebilir:</b> ${ex_escapeHtml(result.improvements||"")}</p>
+        <p style="margin-top:10px; padding-top:10px; border-top:1px solid #E3DEFB;"><b>Düzeltilmiş hali:</b><br>${ex_escapeHtml(result.corrected||"")}</p>
+      </div>
+    </div>`;
+  } else {
+    holder.innerHTML = `<div class="ai-card">
+      <div class="ai-head">🤖 AI Geri Bildirim</div>
+      <div class="ai-score">⭐ ${result.score}/100</div>
+      <div class="ai-body">
+        <p>${ex_escapeHtml(result.feedback||"")}</p>
+        <p style="margin-top:10px; padding-top:10px; border-top:1px solid #E3DEFB;"><b>Daha akıcı versiyon:</b><br>${ex_escapeHtml(result.betterVersion||"")}</p>
+      </div>
+    </div>`;
+  }
+}
+
+// ---------- Feedback footer (shown after answering) ----------
+function showFeedbackFooter(isCorrect, explainText, skipHeartLogic=false){
+  const s = LESSON_SESSION;
+  if(!skipHeartLogic){
+    if(isCorrect){ s.correct++; }
+    else if(STATE.hearts > 0){ STATE.hearts--; }
+  } else {
+    s.correct++; // konuşma/yazma görevleri her zaman tamamlanmış sayılır (AI puanı ayrıca gösterilir)
+  }
+
+  const old = document.querySelector(".feedback-footer");
+  if(old) old.remove();
+
+  const footer = document.createElement("div");
+  footer.className = `feedback-footer ${isCorrect ? "ok":"bad"}`;
+  footer.innerHTML = `
+    <div class="ff-title">${isCorrect ? "✓ Harika!" : "✕ Tam değil"}</div>
+    ${explainText ? `<div class="ff-sub">${ex_escapeHtml(explainText)}</div>` : ""}
+    <button class="btn-primary" id="continueBtn">Devam Et</button>
+  `;
+  document.querySelector(".screen.active").appendChild(footer);
+
+  document.getElementById("continueBtn").onclick = async () => {
+    if(!isCorrect && !skipHeartLogic && STATE.hearts <= 0){
+      await saveState();
+      renderOutOfHearts();
+      return;
+    }
+    s.idx++;
+    await saveState();
+    render();
+  };
+}
+
+function renderOutOfHearts(){
+  root.innerHTML = `<div class="screen active" style="align-items:center; justify-content:center; text-align:center; padding:30px;">
+    <div style="font-size:60px;">💔</div>
+    <h1 class="display" style="font-size:22px; margin:12px 0 6px;">Kalplerin Bitti</h1>
+    <p style="color:var(--ink-soft); font-size:14px; margin-bottom:24px;">Biraz dinlen, kalpler zamanla yenilenir. Yarın tekrar dene veya tekrarla pratik yap.</p>
+    <button class="btn-primary" id="refillBtn" style="margin-bottom:10px;">Kalpleri Yenile (Demo)</button>
+    <button class="btn-secondary" id="exitHeartsBtn">Ana Sayfaya Dön</button>
+  </div>`;
+  document.getElementById("refillBtn").onclick = async () => { STATE.hearts = STATE.heartsMax; await saveState(); LESSON_SESSION = null; go("home"); };
+  document.getElementById("exitHeartsBtn").onclick = () => { LESSON_SESSION = null; go("home"); };
+}
+
+// ---------- Lesson complete screen ----------
+async function renderLessonComplete(){
+  const s = LESSON_SESSION;
+  const xpGained = 10 + s.correct * 3;
+  STATE.xp += xpGained;
+  markLessonDone(s.unitId, s.lessonKey);
+
+  if(s.lessonKey === "quiz" && s.correct === s.exercises.length){
+    STATE.counters.perfectQuizzes++;
+  }
+
+  const unitNowComplete = isUnitComplete(s.unitId);
+  if(unitNowComplete && STATE.currentUnit === s.unitId){
+    const next = getUnit(s.unitId + 1);
+    if(next) STATE.currentUnit = next.id;
+  }
+
+  const earnedNow = checkAchievements();
+  await saveState();
+
+  const screen = document.createElement("div");
+  screen.className = "screen active";
+  screen.innerHTML = `
+    <div class="complete-wrap">
+      <div class="big-emoji">${unitNowComplete ? "🏆" : "🎉"}</div>
+      <h1 class="display">${unitNowComplete ? "Ünite Tamamlandı!" : "Ders Tamamlandı!"}</h1>
+      <p style="color:var(--ink-soft); font-size:14px;">${unitNowComplete ? "Bir sonraki ünite şimdi açıldı." : "Harika gidiyorsun, devam et."}</p>
+      <div class="complete-stats">
+        <div class="cs"><div class="n">+${xpGained}</div><div class="l">XP</div></div>
+        <div class="cs"><div class="n">${s.correct}/${s.exercises.length}</div><div class="l">DOĞRU</div></div>
+        <div class="cs"><div class="n">🔥${STATE.streak}</div><div class="l">SERİ</div></div>
+      </div>
+      ${earnedNow.length ? `
+        <div style="width:100%; max-width:320px; margin-top:6px;">
+          ${earnedNow.map(a => `
+            <div style="display:flex; align-items:center; gap:10px; background:linear-gradient(145deg,#FFF7EE,#F2F0FF); border:1px solid #F0E6C8; border-radius:14px; padding:12px 14px; margin-bottom:8px;">
+              <span style="font-size:24px;">${a.emoji}</span>
+              <div style="text-align:left;">
+                <div style="font-weight:800; font-size:13px;">${ex_escapeHtml(a.name)}</div>
+                <div style="font-size:11px; color:var(--ink-soft);">${ex_escapeHtml(a.desc)}</div>
+              </div>
+            </div>`).join("")}
+        </div>
+      ` : ""}
+      <button class="btn-primary" id="doneBtn" style="max-width:280px;">Devam Et</button>
+    </div>
+  `;
+  root.appendChild(screen);
+  document.getElementById("doneBtn").onclick = () => { LESSON_SESSION = null; go("unit", {unitId: s.unitId}); };
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function renderProfile(){
+  const totalUnits = allUnits().length;
+  const completedUnits = allUnits().filter(u => isUnitComplete(u.id)).length;
+  const overallPct = Math.round((completedUnits/totalUnits)*100);
+  const unlockedCount = Object.keys(STATE.unlockedAchievements).length;
+
+  const screen = document.createElement("div");
+  screen.className = "screen active";
+  screen.innerHTML = `
+    <div class="topbar"><div style="font-weight:800; font-family:'Fredoka'; font-size:17px;">Profil</div><div></div></div>
+    <div class="content">
+      <div style="text-align:center; padding:10px 0 20px;">
+        <div style="width:84px; height:84px; border-radius:50%; background:var(--indigo); color:white; display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:800; margin:0 auto 12px;">
+          ${(STATE.name||"?").charAt(0).toUpperCase()}
+        </div>
+        <h2 class="display" style="margin:0;">${STATE.name}</h2>
+        <p style="color:var(--ink-soft); font-size:13px;">A2 → B2 yolculuğu · %${overallPct} tamamlandı</p>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-bottom:22px;">
+        <div class="cs" style="flex:1;"><div class="n">🔥${STATE.streak}</div><div class="l">GÜNLÜK SERİ</div></div>
+        <div class="cs" style="flex:1;"><div class="n">⭐${STATE.xp}</div><div class="l">TOPLAM XP</div></div>
+        <div class="cs" style="flex:1;"><div class="n">${completedUnits}/${totalUnits}</div><div class="l">ÜNİTE</div></div>
+      </div>
+
+      <h2 class="section-title">Genel İlerleme</h2>
+      <div class="bar-track" style="background:var(--paper-dim);"><div class="bar-fill" style="width:${overallPct}%; background:linear-gradient(90deg, var(--teal), var(--indigo));"></div></div>
+
+      <h2 class="section-title">Rozetler</h2>
+      <div class="lesson-list">
+        <button class="lesson-row" id="achBtn" style="width:100%; text-align:left;">
+          <div class="ic">🏅</div>
+          <div class="meta"><div class="t">Başarımlar</div><div class="s">${unlockedCount}/${ACHIEVEMENTS.length} rozet açıldı</div></div>
+          <div class="chev">›</div>
+        </button>
+      </div>
+
+      <h2 class="section-title">Ayarlar</h2>
+      <div class="lesson-list">
+        <button class="lesson-row" id="resetBtn" style="width:100%; text-align:left;">
+          <div class="ic">🔄</div>
+          <div class="meta"><div class="t">İlerlemeyi Sıfırla</div><div class="s">Tüm verileri temizle ve baştan başla</div></div>
+        </button>
+      </div>
+    </div>
+  `;
+  root.appendChild(screen);
+  root.appendChild(renderBottomNav("profile"));
+  document.getElementById("achBtn").onclick = () => go("achievements");
+
+  document.getElementById("resetBtn").onclick = async () => {
+    if(confirm("Tüm ilerlemen silinecek. Devam edilsin mi?")){
+      STATE = structuredClone(DEFAULT_STATE);
+      await saveState();
+      onbStep = 0;
+      go("onboarding");
+    }
+  };
+}
+
+// ============================================================
+// ACHIEVEMENTS SCREEN (100 rozet, kategoriye göre gruplu)
+// ============================================================
+const ACH_CATEGORY_LABELS = {
+  streak: "🔥 Seri Rozetleri", xp: "⭐ XP Rozetleri", unit: "🏁 Ünite Rozetleri",
+  ai_interactions: "🤖 AI Sohbet Rozetleri", perfect_quiz: "💯 Kusursuz Test Rozetleri",
+  writing_count: "✍️ Yazarlık Rozetleri", speaking_count: "🎤 Hatiplik Rozetleri", block: "👑 Bölüm Rozetleri",
+};
+function achCategoryOf(a){ return a.type; }
+
+function renderAchievements(){
+  const grouped = {};
+  ACHIEVEMENTS.forEach(a => {
+    const cat = achCategoryOf(a);
+    if(!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push(a);
+  });
+
+  const unlockedCount = Object.keys(STATE.unlockedAchievements).length;
+
+  const screen = document.createElement("div");
+  screen.className = "screen active";
+  screen.innerHTML = `
+    <div class="topbar">
+      <button class="back-btn" id="backFromAch">←</button>
+      <div style="font-weight:800; font-family:'Fredoka'; font-size:15px;">Başarımlar (${unlockedCount}/${ACHIEVEMENTS.length})</div>
+      <div style="width:38px;"></div>
+    </div>
+    <div class="content">
+      ${Object.keys(ACH_CATEGORY_LABELS).map(catKey => {
+        const items = grouped[catKey] || [];
+        return `
+          <h2 class="section-title">${ACH_CATEGORY_LABELS[catKey]}</h2>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:6px;">
+            ${items.map(a => {
+              const unlocked = !!STATE.unlockedAchievements[a.id];
+              return `
+                <div style="background:${unlocked ? 'white' : 'var(--paper-dim)'}; border:1px solid var(--line); border-radius:14px; padding:12px; text-align:center; opacity:${unlocked?1:0.55};">
+                  <div style="font-size:26px; ${unlocked?'':'filter:grayscale(1);'}">${unlocked ? a.emoji : "🔒"}</div>
+                  <div style="font-weight:800; font-size:12px; margin-top:6px; line-height:1.25;">${ex_escapeHtml(a.name)}</div>
+                  <div style="font-size:10px; color:var(--ink-soft); margin-top:3px; line-height:1.3;">${ex_escapeHtml(a.desc)}</div>
+                </div>`;
+            }).join("")}
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+  root.appendChild(screen);
+  document.getElementById("backFromAch").onclick = () => go("profile");
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+init();
+
+</script>
+</body>
+</html>
